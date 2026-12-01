@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -40,6 +41,7 @@ def fetch_open_meteo_city(
         "longitude": lon,
         "hourly": ",".join(HOURLY_VARS),
         "past_days": past_days,
+        "forecast_days": 0,
         "timezone": tz,
     }
 
@@ -50,14 +52,34 @@ def fetch_open_meteo_city(
         resp.raise_for_status()
         data = resp.json()
 
+    return parse_open_meteo_aq_response(data, lat=lat, lon=lon, location_name=location_name, tz=tz)
+
+
+def parse_open_meteo_aq_response(
+    data: dict[str, Any],
+    lat: float,
+    lon: float,
+    location_name: str,
+    tz: str = "Asia/Kolkata",
+    fetched_at: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Parse Open-Meteo Air Quality JSON response and drop any future rows (timestamp > fetched_at)."""
     hourly = data.get("hourly", {})
     times = hourly.get("time", [])
-    fetch_ts = datetime.now().astimezone().isoformat()
+    tz_info = ZoneInfo(tz)
+    fetch_dt = fetched_at if fetched_at is not None else datetime.now(tz_info)
+    if fetch_dt.tzinfo is None:
+        fetch_dt = fetch_dt.replace(tzinfo=tz_info)
+    fetch_ts = fetch_dt.isoformat()
 
     rows: list[dict[str, Any]] = []
     for i, t_str in enumerate(times):
-        # Filter future timestamps: Open-Meteo hourly strings format: "YYYY-MM-DDTHH:00"
-        # Since timezone is Asia/Kolkata, compare with current local time
+        row_dt = datetime.fromisoformat(t_str)
+        if row_dt.tzinfo is None:
+            row_dt = row_dt.replace(tzinfo=tz_info)
+        if row_dt > fetch_dt:
+            continue
+
         pm25 = hourly.get("pm2_5", [None])[i]
         pm10 = hourly.get("pm10", [None])[i]
         us_aqi = hourly.get("us_aqi", [None])[i]
@@ -71,7 +93,7 @@ def fetch_open_meteo_city(
         cpcb_cat = aqi_to_category_cpcb(cpcb_aqi)
 
         rows.append({
-            "timestamp": f"{t_str}:00+05:30",
+            "timestamp": row_dt.isoformat(),
             "location": location_name,
             "lat": lat,
             "lon": lon,

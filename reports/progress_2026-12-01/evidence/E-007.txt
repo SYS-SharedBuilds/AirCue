@@ -1,0 +1,19 @@
+EVIDENCE_ID: E-007
+COMMAND: echo "=== SECRET SCAN (no values printed) ==="; ls -la .env 2>&1 || true; find . -maxdepth 4 -not -path "*/.git*" -not -path "*/node_modules*" -not -path "*/.venv*" \( -name "*.pem" -o -name "*.key" \) ; grep -rnE "sk-or-v1-|ghp_|AIza|BEGIN PRIVATE KEY" src/ tests/ docs/ configs/ paper/ web/client/src/ web/server/ 2>/dev/null || echo "No hardcoded secret patterns found in tracked source."; echo "=== THIRD PARTY ==="; cat docs/THIRD_PARTY.md 2>/dev/null || true
+UTC_TIMESTAMP: 2026-12-01T05:26:23Z
+IST_TIMESTAMP: 2026-12-01T10:56:23+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== SECRET SCAN (no values printed) ===
+-rw-rw-r-- 1 yusuf yusuf 175 Nov 21 11:46 .env
+No hardcoded secret patterns found in tracked source.
+=== THIRD PARTY ===
+# Third-Party Software & Licensing
+
+## VoiceStudio (`debpalash/VoiceStudio`)
+- **License:** GNU Affero General Public License v3.0 (AGPL-3.0).
+- **Integration Boundary:** AirCue does **not** copy, vendor, or link any VoiceStudio source code into this repository. VoiceStudio runs only on the author's laptop or school hub as a separate local process (`http://127.0.0.1:3900`, configurable via `OMNIVOICE_PORT`).
+- **Communication:** AirCue interacts with VoiceStudio strictly over its local HTTP API (`GET /health`, `GET /v1/models`, `GET /v1/audio/voices`, `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `POST /profiles`, `POST /profiles/{id}/consent`, `POST /profiles/{id}/attestation`, `GET /profiles/{id}`, `DELETE /profiles/{id}`).
+- **Edge Deployment:** The school Raspberry Pi edge device does not run VoiceStudio; it plays only pre-rendered, PA-normalized WAV clips synced from the hub (`aircue clips sync`).

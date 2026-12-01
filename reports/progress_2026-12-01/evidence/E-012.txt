@@ -1,0 +1,17 @@
+EVIDENCE_ID: E-012
+COMMAND: grep -rn "VERIFY" paper/ docs/ src/ configs/ 2>&1 || true
+UTC_TIMESTAMP: 2026-12-01T05:27:23Z
+IST_TIMESTAMP: 2026-12-01T10:57:23+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+paper/refs.bib:2:% Entries marked with % VERIFY must be confirmed against primary databases prior to camera-ready publication
+paper/refs.bib:10:  note        = {% VERIFY: Confirm publication month and document reference code}
+paper/refs.bib:19:  note      = {% VERIFY: Verify ISBN: 9789240034228}
+paper/refs.bib:30:  note      = {% VERIFY: Check journal volume and page range against primary DOI}
+paper/refs.bib:41:  note    = {% VERIFY: Verify exact co-author initials and page numbers}
+paper/refs.bib:51:  note      = {% VERIFY: Verify conference/journal categorization and volume}
+paper/refs.bib:61:  note        = {% VERIFY: Confirm exact NWS Technical Attachment SR 90-23 citation details}
+paper/refs.bib:70:  note        = {% VERIFY: Confirm latest NDMA Heat-Wave guideline edition year}
+docs/DECISIONS.md:12:- **Decision:** Every academic citation in `paper/refs.bib` must trace directly to official standards (e.g. CPCB NAQI guidelines, WHO Air Quality Guidelines) or peer-reviewed literature. Any entry not verified offline against primary databases is flagged with `% VERIFY: <reason>` in `paper/refs.bib` and catalogued in this document.

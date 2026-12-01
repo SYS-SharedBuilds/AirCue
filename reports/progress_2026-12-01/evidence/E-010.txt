@@ -1,0 +1,33 @@
+EVIDENCE_ID: E-010
+COMMAND: .venv/bin/python -c "
+import pandas as pd, matplotlib
+matplotlib.use(\"Agg\")
+import matplotlib.pyplot as plt
+df = pd.read_csv(\"data/snapshots/aqi_snapshot_2026-11-30.csv\")
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+df[\"cpcb_aqi\"].dropna().plot(kind=\"hist\", bins=40, ax=axes[0], color=\"#005f5e\", title=\"CPCB AQI Distribution (n=\" + str(len(df)) + \")\")
+axes[0].set_xlabel(\"CPCB AQI\")
+df[\"temperature_c\"].dropna().plot(kind=\"hist\", bins=35, ax=axes[1], color=\"#1f7d44\", title=\"Ambient Temperature (C)\")
+axes[1].set_xlabel(\"Temperature (C)\")
+plt.tight_layout()
+plt.savefig(\"reports/progress_2026-12-01/figures/eda_aqi_temp_dist.png\", dpi=150)
+plt.close()
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ct = pd.crosstab(df[\"cpcb_category\"], df[\"dataset_kind\"])
+ct.plot(kind=\"bar\", ax=ax, color=[\"#005f5e\", \"#7ad6d3\"])
+ax.set_title(\"CPCB Category Counts by Stratum\")
+ax.set_ylabel(\"Hourly Observations\")
+plt.xticks(rotation=25)
+plt.tight_layout()
+plt.savefig(\"reports/progress_2026-12-01/figures/eda_category_stratum.png\", dpi=150)
+plt.close()
+print(\"Saved EDA figures to reports/progress_2026-12-01/figures/\")
+"
+UTC_TIMESTAMP: 2026-12-01T05:27:23Z
+IST_TIMESTAMP: 2026-12-01T10:57:23+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+Saved EDA figures to reports/progress_2026-12-01/figures/

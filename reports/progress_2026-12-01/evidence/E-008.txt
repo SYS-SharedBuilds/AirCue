@@ -1,0 +1,12 @@
+EVIDENCE_ID: E-008
+COMMAND: which gh pio pdflatex pandoc google-chrome 2>&1 || true; echo "gh auth:"; (gh auth status 2>&1 || echo "gh CLI not available")
+UTC_TIMESTAMP: 2026-12-01T05:26:23Z
+IST_TIMESTAMP: 2026-12-01T10:56:23+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+/usr/bin/google-chrome
+gh auth:
+bash: line 1: gh: command not found
+gh CLI not available

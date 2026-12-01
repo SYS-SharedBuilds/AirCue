@@ -1,0 +1,22 @@
+EVIDENCE_ID: E-009
+COMMAND: .venv/bin/python -c <script>
+UTC_TIMESTAMP: 2026-12-01T05:27:55Z
+IST_TIMESTAMP: 2026-12-01T10:57:55+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+Manifest SHA-256: 1a59d14b60e20e6cde14a1240355cb62d365c46668abfa427f8f738e6f89a928
+Computed SHA-256: 1a59d14b60e20e6cde14a1240355cb62d365c46668abfa427f8f738e6f89a928
+SHA match: True
+Total rows: 210770 Unique locations: 87
+Rows timestamp > fetched_at: 0
+Exact duplicate (location, timestamp, dataset_kind): 0
+Impossible PM2.5 (<0 or >2000): 0
+Impossible Temp (<-20 or >60): 0
+Null counts: {'pm2_5': 0, 'pm10': 0, 'cpcb_aqi': 0, 'temperature_c': 0, 'humidity_pct': 0, 'apparent_temp_c': 0}
+Stratum measured_station: rows=89330, locs=32, min=2018-03-09T11:00:00+05:30, max=2026-07-14T15:00:00+05:30
+Stratum model_cams: rows=121440, locs=55, min=2026-08-30T00:00:00+05:30, max=2026-11-29T23:00:00+05:30
+Category distribution: {'Good': 90138, 'Satisfactory': 83382, 'Moderate': 30456, 'Poor': 4244, 'Very Poor': 2079, 'Severe': 471}
+measured_station max_ts: 2026-07-14T15:00:00+05:30 model_cams min_ts: 2026-08-30T00:00:00+05:30
+Global temporal overlap between measured_station and model_cams: False

@@ -1,0 +1,131 @@
+EVIDENCE_ID: E-003
+COMMAND: uname -a; lscpu | grep -E "Model name|CPU\(s\)" || true; free -h | head -n 2; .venv/bin/python --version; node --version; .venv/bin/pip list --format=columns
+UTC_TIMESTAMP: 2026-12-01T05:26:23Z
+IST_TIMESTAMP: 2026-12-01T10:56:23+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+Linux YusufT470s 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Model name:                              Intel(R) Core(TM) i7-7600U CPU @ 2.80GHz
+CPU(s) scaling MHz:                      99%
+NUMA node0 CPU(s):                       0-3
+               total        used        free      shared  buff/cache   available
+Mem:            14Gi       3.2Gi       7.4Gi       522Mi       5.3Gi        11Gi
+Python 3.14.4
+v24.21.0
+Package                              Version    Editable project location
+------------------------------------ ---------- --------------------------
+actuator-msgs                        0.0.1
+aircue                               0.1.0      /home/yusuf/Desktop/AirCue
+altair                               6.3.0
+ament-cmake-test                     1.3.14
+ament-index-python                   1.4.1
+ament-package                        0.14.2
+annotated-doc                        0.0.7
+annotated-types                      0.8.0
+anyio                                4.16.0
+ast_serialize                        0.13.1
+attrs                                26.1.0
+builtin-interfaces                   1.2.3
+certifi                              2026.10.23
+charset-normalizer                   3.5.2
+click                                8.1.8
+cloudpickle                          3.1.3
+contourpy                            1.4.0
+controller-msg                       0.0.0
+coverage                             7.17.3
+cycler                               0.12.1
+domain-coordinator                   0.10.1
+error-msg                            0.0.0
+fastapi                              0.165.0
+fonttools                            4.68.0
+gTTS                                 2.5.4
+h11                                  0.16.0
+httpcore                             1.0.9
+httpx                                0.28.1
+hypothesis                           6.170.15
+idna                                 3.20
+iniconfig                            2.3.1
+itsdangerous                         2.2.0
+Jinja2                               3.1.6
+joblib                               1.6.0
+jsonschema                           4.26.0
+jsonschema-specifications            2025.9.1
+kiwisolver                           1.5.1
+librt                                0.16.0
+markdown-it-py                       4.3.0
+MarkupSafe                           3.0.4
+matplotlib                           3.11.2
+mav-msgs                             3.3.3
+mav-planning-msgs                    3.3.3
+mdurl                                0.1.2
+mypy                                 2.4.1
+mypy_extensions                      1.2.0
+narwhals                             2.29.0
+numpy                                2.5.5
+opentelemetry-api                    1.45.2
+packaging                            26.3
+paho-mqtt                            2.2.0
+pandas                               3.1.1
+pathspec                             1.1.1
+pillow                               13.0.0
+pip                                  26.3
+plotly                               7.1.0
+pluggy                               1.7.0
+protobuf                             7.36.2
+pyarrow                              26.0.1
+pydantic                             2.14.3
+pydantic_core                        2.50.4
+pydeck                               0.9.3
+Pygments                             2.21.0
+pyparsing                            3.3.3
+pytest                               9.2.0
+pytest-asyncio                       1.5.0
+pytest-cov                           7.1.0
+python-dateutil                      4.0.0
+python-dotenv                        1.2.4
+python-multipart                     0.0.34
+PyYAML                               6.0.3
+rcutils                              5.1.10
+referencing                          0.37.0
+requests                             2.34.2
+respx                                0.23.1
+rich                                 15.0.0
+rosidl-adapter                       3.1.9
+rosidl-cli                           3.1.9
+rosidl-cmake                         3.1.9
+rosidl-generator-c                   3.1.9
+rosidl-generator-cpp                 3.1.9
+rosidl-generator-py                  0.14.6
+rosidl-parser                        3.1.9
+rosidl-typesupport-c                 2.0.2
+rosidl-typesupport-cpp               2.0.2
+rosidl-typesupport-fastrtps-c        2.2.4
+rosidl-typesupport-fastrtps-cpp      2.2.4
+rosidl-typesupport-introspection-c   3.1.9
+rosidl-typesupport-introspection-cpp 3.1.9
+rpds-py                              2026.9.1
+rpyutils                             0.2.2
+ruff                                 0.17.5
+scikit-learn                         1.9.1
+scipy                                1.18.1
+shellingham                          1.5.4
+sortedcontainers                     2.4.0
+starlette                            1.10.0
+std-msgs                             4.9.2
+streamlit                            1.67.0
+swift-msgs                           0.0.0
+tenacity                             9.2.1
+threadpoolctl                        3.8.0
+typer                                0.29.2
+typing_extensions                    4.16.0
+typing-inspection                    0.4.5
+tzdata                               2026.6
+urllib3                              2.8.0
+uvicorn                              0.54.0
+watchdog                             7.1.0
+websockets                           17.4
+whycode-interfaces                   0.0.1

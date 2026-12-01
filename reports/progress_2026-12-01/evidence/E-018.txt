@@ -1,0 +1,37 @@
+EVIDENCE_ID: E-018
+COMMAND: echo "=== PDFLATEX CHECK ==="; (which pdflatex || echo "NOT VERIFIED: pdflatex is not installed on this machine."); echo "=== PAPER STATS ==="; .venv/bin/python -c "
+import re, pathlib
+tex = pathlib.Path(\"paper/main.tex\").read_text()
+sections = re.split(r\"\\\\section\*?\{([^}]+)\}\", tex)
+print(\"Total chars:\", len(tex), \"Total words:\", len(re.findall(r\"\\b\\w+\\b\", tex)))
+for i in range(1, len(sections), 2):
+    name = sections[i]
+    words = len(re.findall(r\"\\b\\w+\\b\", sections[i+1]))
+    print(f\"  Section {name}: {words} words\")
+print(\"Placeholders / TODOs:\", re.findall(r\"(\\[MENTOR[^\\]]*\\]|RESULTS PENDING|TODO|TBD)\", tex, re.I))
+print(\"VERIFY tags in refs.bib:\", open(\"paper/refs.bib\").read().count(\"VERIFY\"))
+print(\"Figures:\", [p.name for p in pathlib.Path(\"paper/figures\").iterdir()])
+print(\"Tables:\", [p.name for p in pathlib.Path(\"paper/tables\").iterdir()])
+"
+UTC_TIMESTAMP: 2026-12-01T05:28:09Z
+IST_TIMESTAMP: 2026-12-01T10:58:09+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== PDFLATEX CHECK ===
+NOT VERIFIED: pdflatex is not installed on this machine.
+=== PAPER STATS ===
+Total chars: 11154 Total words: 1544
+  Section Introduction: 187 words
+  Section System Architecture \& Design: 545 words
+  Section Dataset Description: 100 words
+  Section LLM Benchmark V2 Methodology: 125 words
+  Section Results: 7 words
+  Section Ethics, Licensing, \& Limitations: 143 words
+  Section Conclusion: 29 words
+  Section Acknowledgments: 39 words
+Placeholders / TODOs: ['[Mentor Name / \\textbackslash mentor\\{\\}]']
+VERIFY tags in refs.bib: 8
+Figures: ['model_pass_rates.pdf', 'model_pass_rates.png']
+Tables: ['benchmark_summary.tex']

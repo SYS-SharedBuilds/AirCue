@@ -15,8 +15,21 @@ def inspect_dataset(df: pd.DataFrame) -> None:
 
     console.print(f"[bold green]Dataset Summary[/bold green] (Total rows: {len(df):,})")
     console.print(f"Time Range: {df['timestamp'].min()} to {df['timestamp'].max()}")
-    console.print(f"Locations ({df['location'].nunique()}): {', '.join(sorted(df['location'].unique()))}")
+    console.print(f"Locations ({df['location'].nunique()})")
     console.print(f"Data Kinds: {', '.join(df['dataset_kind'].unique())}")
+
+    # Separate breakdown by dataset_kind (measured_station vs model_cams)
+    for kind, kind_df in df.groupby("dataset_kind"):
+        console.print(
+            f"\n[bold cyan]Dataset Kind: {kind}[/bold cyan] "
+            f"(rows={len(kind_df):,}, locations={kind_df['location'].nunique()}, "
+            f"range={kind_df['timestamp'].min()} .. {kind_df['timestamp'].max()})"
+        )
+        if "weather_source" in kind_df.columns:
+            ws = kind_df["weather_source"].fillna("none").value_counts().to_dict()
+            console.print(f"  Weather sources: {ws}")
+        cats = kind_df["cpcb_category"].value_counts()
+        console.print(f"  CPCB categories: {cats.to_dict()}")
 
     # Per-location breakdown
     loc_table = Table(title="Per-Location Metrics")

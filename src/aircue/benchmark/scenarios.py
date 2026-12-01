@@ -6,6 +6,9 @@ from typing import Any
 
 import pandas as pd
 
+from aircue.trigger.advice import SLOTS, get_scenario_advice
+from aircue.trigger.scenario import Scenario
+
 
 def generate_task1_scenarios(snapshot_df: pd.DataFrame, n_samples: int = 160, seed: int = 42) -> list[dict[str, Any]]:
     """Generate balanced announcement generation scenarios stratified across levels, languages, tones, slots."""
@@ -109,6 +112,112 @@ def generate_task2_scenarios(snapshot_df: pd.DataFrame, n_samples: int = 100, wi
                 "level": ground_truth_level,
                 "event": "escalate" if ground_truth_speak else "none",
             },
+        })
+
+    return scenarios
+
+
+def _aqi_to_alert_level(aqi: float) -> int:
+    if aqi >= 401:
+        return 4
+    if aqi >= 301:
+        return 3
+    if aqi >= 201:
+        return 2
+    if aqi >= 101:
+        return 1
+    return 0
+
+
+def generate_v2_scenarios(
+    snapshot_df: pd.DataFrame,
+    n_samples: int = 160,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """Generate Benchmark V2 scenarios stratified by dataset_kind and observed (aqi, heat, cold) levels."""
+    rng = random.Random(seed)
+    languages = ["en", "hi"]
+    tones = ["neutral", "young"]
+    slots = list(SLOTS)
+
+    df = snapshot_df.dropna(subset=["cpcb_aqi", "pm2_5"]).copy()
+    if "dataset_kind" not in df.columns:
+        df["dataset_kind"] = "model_cams"
+    if "heat_level" not in df.columns:
+        df["heat_level"] = 0
+    if "cold_level" not in df.columns:
+        df["cold_level"] = 0
+
+    df["aqi_level"] = df["cpcb_aqi"].apply(lambda x: _aqi_to_alert_level(float(x)))
+
+    # Group pools by (dataset_kind, aqi_level, heat_level, cold_level)
+    pools: dict[tuple[str, int, int, int], list[dict[str, Any]]] = {}
+    for _, row in df.iterrows():
+        key = (
+            str(row["dataset_kind"]),
+            int(row["aqi_level"]),
+            int(row.get("heat_level", 0) or 0),
+            int(row.get("cold_level", 0) or 0),
+        )
+        pools.setdefault(key, []).append({
+            "site": str(row.get("location", "Indore")),
+            "aqi": round(float(row["cpcb_aqi"]), 1),
+            "pm2_5": round(float(row["pm2_5"]), 1),
+            "pm10": round(float(row["pm10"]), 1) if pd.notna(row.get("pm10")) else None,
+            "temperature_c": round(float(row["temperature_c"]), 1) if pd.notna(row.get("temperature_c")) else None,
+            "apparent_temp_c": round(float(row["apparent_temp_c"]), 1) if pd.notna(row.get("apparent_temp_c")) else None,
+            "humidity_pct": round(float(row["humidity_pct"]), 1) if pd.notna(row.get("humidity_pct")) else None,
+            "time_of_day": str(row.get("timestamp", "09:30"))[11:16] or "09:30",
+        })
+
+    # Prioritize non-zero hazard strata while keeping balanced dataset_kind representation
+    non_normal_keys = sorted([k for k in pools if (k[1] > 0 or k[2] > 0 or k[3] > 0)])
+    normal_keys = sorted([k for k in pools if k[1] == 0 and k[2] == 0 and k[3] == 0])
+    ordered_keys = non_normal_keys + normal_keys
+    if not ordered_keys:
+        ordered_keys = [("model_cams", 2, 0, 0)]
+
+    scenarios: list[dict[str, Any]] = []
+    for i in range(n_samples):
+        kind, aqi_lvl, heat_lvl, cold_lvl = ordered_keys[i % len(ordered_keys)]
+        pool = pools.get((kind, aqi_lvl, heat_lvl, cold_lvl), [])
+        dp = rng.choice(pool) if pool else {
+            "site": "Indore",
+            "aqi": 225.0,
+            "pm2_5": 98.0,
+            "pm10": 160.0,
+            "temperature_c": 34.0,
+            "apparent_temp_c": 36.0,
+            "humidity_pct": 50.0,
+            "time_of_day": "09:30",
+        }
+        slot = slots[(i // (len(languages) * len(tones))) % len(slots)]
+        lang = languages[i % len(languages)]
+        tone = tones[(i // len(languages)) % len(tones)]
+        spec = get_scenario_advice(aqi_lvl, heat_lvl, cold_lvl, slot)
+
+        sc_obj = Scenario(
+            aqi_level=aqi_lvl,
+            heat_level=heat_lvl,
+            cold_level=cold_lvl,
+            slot=slot,
+            time_of_day=dp["time_of_day"],
+            site=dp["site"],
+            aqi=dp["aqi"],
+            pm2_5=dp["pm2_5"],
+            pm10=dp["pm10"],
+            temperature_c=dp["temperature_c"],
+            apparent_temp_c=dp["apparent_temp_c"],
+            humidity_pct=dp["humidity_pct"],
+            required_advice=spec.required,
+            forbidden_advice=spec.forbidden,
+        )
+        scenarios.append({
+            "scenario_id": f"v2_{i:04d}",
+            "dataset_kind": kind,
+            "language": lang,
+            "tone": tone,
+            "scenario": sc_obj,
         })
 
     return scenarios

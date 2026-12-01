@@ -13,6 +13,8 @@ import streamlit as st
 from dotenv import load_dotenv
 from gtts import gTTS
 
+from aircue.agent.bank import MessageBank, bank_key_for_scenario
+from aircue.agent.generator import ScenarioAgent
 from aircue.data.store import load_latest_snapshot
 from aircue.llm.openrouter import OpenRouterClient
 from aircue.llm.parsing import parse_json_robust
@@ -24,8 +26,10 @@ from aircue.llm.prompts import (
 )
 from aircue.llm.validators import validate_announcement
 from aircue.messages.builder import build_message
+from aircue.trigger.advice import SLOTS, get_scenario_advice
 from aircue.trigger.aqi import aqi_to_category_cpcb
 from aircue.trigger.engine import Event
+from aircue.trigger.scenario import Scenario
 
 load_dotenv()
 
@@ -42,8 +46,9 @@ st.markdown(
     "and interactively evaluate live LLM generation via OpenRouter."
 )
 
-tab_overview, tab_llm_announcement, tab_llm_decision, tab_benchmark, tab_clips = st.tabs([
+tab_overview, tab_scenario, tab_llm_announcement, tab_llm_decision, tab_benchmark, tab_clips = st.tabs([
     "📊 MP AQI Telemetry",
+    "🎯 Scenario & Heat View",
     "🤖 LLM Spoken Announcement Generator",
     "🧠 LLM Trigger Decision Engine",
     "📈 Benchmark Suite & Quota",
@@ -91,6 +96,66 @@ with tab_overview:
     fig.add_hrect(y0=301, y1=400, line_width=0, fillcolor="red", opacity=0.1, annotation_text="Very Poor (301-400)")
     fig.add_hrect(y0=401, y1=500, line_width=0, fillcolor="darkred", opacity=0.1, annotation_text="Severe (401-500)")
     st.plotly_chart(fig, use_container_width=True)
+
+# -------------------------------------------------------------
+# TAB 2: Scenario & Heat View
+# -------------------------------------------------------------
+with tab_scenario:
+    st.subheader("Composite Scenario Timeline & Voice Agent Preview")
+    if not loc_df.empty and "temperature_c" in loc_df.columns:
+        temp_fig = px.line(
+            loc_df,
+            x="dt",
+            y=["temperature_c", "heat_metric_c"],
+            title=f"Temperature & Heat Metric Timeline: {selected_loc}",
+            labels={"dt": "Date & Time (IST)", "value": "°C", "variable": "Metric"},
+        )
+        temp_fig.add_hrect(y0=32, y1=38, line_width=0, fillcolor="yellow", opacity=0.1, annotation_text="H1 Caution")
+        temp_fig.add_hrect(y0=38, y1=43, line_width=0, fillcolor="orange", opacity=0.12, annotation_text="H2 High")
+        temp_fig.add_hrect(y0=43, y1=55, line_width=0, fillcolor="red", opacity=0.12, annotation_text="H3 Extreme")
+        st.plotly_chart(temp_fig, use_container_width=True)
+    else:
+        st.info("Weather columns not available for this location.")
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    sc_aqi = c1.selectbox("AQI Level", [0, 1, 2, 3, 4], index=2)
+    sc_heat = c2.selectbox("Heat Level", [0, 1, 2, 3], index=2)
+    sc_cold = c3.selectbox("Cold Level", [0, 1], index=0)
+    sc_slot = c4.selectbox("Timetable Slot", list(SLOTS), index=1)
+    sc_lang = c5.selectbox("Language", ["en", "hi"], index=0)
+
+    spec = get_scenario_advice(sc_aqi, sc_heat, sc_cold, sc_slot)
+    sc_obj = Scenario(
+        aqi_level=sc_aqi,
+        heat_level=sc_heat,
+        cold_level=sc_cold,
+        slot=sc_slot,
+        time_of_day="09:30",
+        site=selected_loc,
+        aqi=None,
+        pm2_5=None,
+        pm10=None,
+        temperature_c=None,
+        apparent_temp_c=None,
+        humidity_pct=None,
+        required_advice=spec.required,
+        forbidden_advice=spec.forbidden,
+    )
+    bank = MessageBank("data/message_bank.jsonl")
+    agent = ScenarioAgent(mode="bank", require_reviewed=False, bank=bank)
+    decision = agent.generate(sc_obj, language=sc_lang, tone="neutral")
+
+    st.markdown(f"**Required Advice Codes:** `{', '.join(sorted(spec.required))}`")
+    st.markdown(f"**Message Source:** `{decision.source}` | **Validation Passed:** `{decision.validation.passed}`")
+    st.success(decision.text)
+    st.json(decision.validation.rule_results)
+
+    clip_key = bank_key_for_scenario(sc_aqi, sc_heat, sc_cold, sc_slot, sc_lang, "neutral")
+    clip_file = Path("clips") / f"{clip_key}.wav"
+    if clip_file.exists():
+        st.audio(str(clip_file), format="audio/wav")
+    else:
+        st.caption(f"Pre-rendered clip `{clip_file}` not yet built. Run `aircue clips build --tts voicestudio`.")
 
 # -------------------------------------------------------------
 # TAB 2: LLM Spoken Announcement Generator

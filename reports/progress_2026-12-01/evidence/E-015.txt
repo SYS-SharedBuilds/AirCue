@@ -1,0 +1,31 @@
+EVIDENCE_ID: E-015
+COMMAND: .venv/bin/aircue tts doctor && inspect docs/reference/voicestudio_openapi.json
+UTC_TIMESTAMP: 2026-12-01T05:27:55Z
+IST_TIMESTAMP: 2026-12-01T10:57:55+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+VoiceStudio server is not reachable at http://127.0.0.1:3900
+  Error: [Errno 111] Connection refused
+
+How to fix:
+VoiceStudio is not reachable at http://127.0.0.1:3900.
+To start VoiceStudio and enable its local HTTP API:
+  1. Launch VoiceStudio (~/.local/bin/VoiceStudio) or its backend server.
+  2. Default port is 3900 (override with OMNIVOICE_PORT=<port>).
+  3. If API auth is enabled, set VOICESTUDIO_TOKEN in .env (never commit .env).
+  4. Verify with: curl -s http://127.0.0.1:3900/health
+=== OPENAPI SCHEMA SUMMARY ===
+OpenAPI Version: 0.5.8 Total Paths: 320
+/health ['get']
+/.well-known/voicestudio-speech ['get']
+/v1/models ['get']
+/v1/audio/voices ['get']
+/v1/audio/speech ['post']
+/v1/audio/transcriptions ['post']
+/profiles ['get', 'post']
+/profiles/{profile_id} ['get', 'put', 'delete']
+/profiles/{profile_id}/consent ['post', 'delete']
+/profiles/{profile_id}/attestation ['post', 'delete']
+Live enrollment run status: No live microphone enrollment has been run yet (data/voices/ exists: no).

@@ -35,6 +35,31 @@ class HumidityCorrectionConfig(BaseModel):
     rh_threshold: float = 65.0
 
 
+class ThermalLevelConfig(BaseModel):
+    code: str
+    name: str
+    enter_c: float
+    exit_c: float
+    reminder_seconds: int = 0
+
+
+class HeatTriggerConfig(BaseModel):
+    enabled: bool = True
+    metric: str = "apparent_temperature"
+    confirm_seconds: int = 3600
+    min_confirm_samples: int = 2
+    max_gap_seconds: int = 10800
+    levels: dict[int, ThermalLevelConfig] = Field(default_factory=dict)
+
+
+class ColdTriggerConfig(BaseModel):
+    enabled: bool = False
+    confirm_seconds: int = 3600
+    min_confirm_samples: int = 2
+    max_gap_seconds: int = 10800
+    levels: dict[int, ThermalLevelConfig] = Field(default_factory=dict)
+
+
 class TriggerConfig(BaseModel):
     aqi_source: str = "cpcb_computed"
     profile: str = "api_hourly"
@@ -43,6 +68,44 @@ class TriggerConfig(BaseModel):
     max_gap_seconds: int = 10800
     levels: dict[int, LevelConfig] = Field(default_factory=dict)
     humidity_correction: HumidityCorrectionConfig = Field(default_factory=HumidityCorrectionConfig)
+    heat: HeatTriggerConfig = Field(default_factory=HeatTriggerConfig)
+    cold: ColdTriggerConfig = Field(default_factory=ColdTriggerConfig)
+
+
+class AgentLLMConfig(BaseModel):
+    provider: str = "openrouter"
+    model: str = "google/gemma-4-31b-it:free"
+
+
+class AgentConfig(BaseModel):
+    mode: str = "bank"
+    require_reviewed: bool = True
+    timeout_seconds: float = 8.0
+    bank_path: str = "data/message_bank.jsonl"
+    cache_dir: str = "results/llm_cache"
+    llm: AgentLLMConfig = Field(default_factory=AgentLLMConfig)
+
+
+class VoiceStudioConfig(BaseModel):
+    base_url: str = "http://127.0.0.1:3900"
+    model: str = "omnivoice"
+    voice: str = "default"
+    language_map: dict[str, str] = Field(default_factory=lambda: {"en": "en", "hi": "hi"})
+    timeout: float = 30.0
+
+
+class AudioPostprocessConfig(BaseModel):
+    sample_rate: int = 22050
+    target_lufs: float = -16.0
+    peak_limit_db: float = -1.0
+    chime_enabled: bool = True
+    tail_seconds: float = 0.25
+
+
+class TTSConfig(BaseModel):
+    fallback_chain: list[str] = Field(default_factory=lambda: ["voicestudio", "piper", "gtts", "beep"])
+    voicestudio: VoiceStudioConfig = Field(default_factory=VoiceStudioConfig)
+    postprocess: AudioPostprocessConfig = Field(default_factory=AudioPostprocessConfig)
 
 
 class MessagesConfig(BaseModel):
@@ -75,7 +138,9 @@ class AirCueConfig(BaseModel):
     trigger: TriggerConfig = Field(default_factory=TriggerConfig)
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     messages: MessagesConfig = Field(default_factory=MessagesConfig)
+    agent: AgentConfig = Field(default_factory=AgentConfig)
     audio: AudioConfig = Field(default_factory=AudioConfig)
+    tts: TTSConfig = Field(default_factory=TTSConfig)
     mqtt: MqttConfig = Field(default_factory=MqttConfig)
 
 

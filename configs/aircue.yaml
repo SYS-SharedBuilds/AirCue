@@ -59,6 +59,59 @@ trigger:
     factor: 0.25
     rh_threshold: 65.0
 
+  # Heat stress monitor (defaults to confirm with school and health guidance; ADR-008)
+  heat:
+    enabled: true
+    metric: "apparent_temperature"  # 'apparent_temperature' or 'heat_index'
+    confirm_seconds: 3600
+    min_confirm_samples: 2
+    max_gap_seconds: 10800
+    levels:
+      0:
+        code: "H0"
+        name: "Comfortable"
+        enter_c: 0.0
+        exit_c: 0.0
+        reminder_seconds: 0
+      1:
+        code: "H1"
+        name: "Caution"
+        enter_c: 32.0
+        exit_c: 30.5
+        reminder_seconds: 10800
+      2:
+        code: "H2"
+        name: "High"
+        enter_c: 38.0
+        exit_c: 36.5
+        reminder_seconds: 5400
+      3:
+        code: "H3"
+        name: "Extreme"
+        enter_c: 43.0
+        exit_c: 41.0
+        reminder_seconds: 1800
+
+  # Cold morning advisory monitor (disabled by default; ADR-008)
+  cold:
+    enabled: false
+    confirm_seconds: 3600
+    min_confirm_samples: 2
+    max_gap_seconds: 10800
+    levels:
+      0:
+        code: "C0"
+        name: "Normal"
+        enter_c: 100.0
+        exit_c: 100.0
+        reminder_seconds: 0
+      1:
+        code: "C1"
+        name: "Cool"
+        enter_c: 10.0
+        exit_c: 12.0
+        reminder_seconds: 10800
+
 # Schedule & School Operations
 schedule:
   school_days: [0, 1, 2, 3, 4, 5]  # Mon = 0 to Sat = 5
@@ -94,11 +147,43 @@ messages:
   default_tone: "neutral" # "neutral" or "young"
   allow_masks_recommendation: false
 
-# Audio Playback
+# Voice Agent (aircue.agent)
+agent:
+  mode: "bank"  # 'bank' (field default), 'live', or 'hybrid'
+  require_reviewed: true
+  timeout_seconds: 8.0
+  bank_path: "data/message_bank.jsonl"
+  cache_dir: "results/llm_cache"
+  llm:
+    provider: "openrouter"  # 'openrouter', 'local_llamacpp', 'deepseek', 'moonshot', 'anthropic'
+    model: "google/gemma-4-31b-it:free"
+
+# Audio Playback & TTS
 audio:
-  backend: "beep"  # 'piper', 'gtts', or 'beep' (test tone generator)
+  backend: "beep"  # 'voicestudio', 'piper', 'gtts', or 'beep' (test tone generator)
   clips_dir: "clips"
   volume_gain: 1.0
+
+tts:
+  fallback_chain:
+    - "voicestudio"
+    - "piper"
+    - "gtts"
+    - "beep"
+  voicestudio:
+    base_url: "http://127.0.0.1:3900"
+    model: "omnivoice"
+    voice: "default"
+    language_map:
+      en: "en"
+      hi: "hi"
+    timeout: 30.0
+  postprocess:
+    sample_rate: 22050
+    target_lufs: -16.0
+    peak_limit_db: -1.0
+    chime_enabled: true
+    tail_seconds: 0.25
 
 # MQTT Transport
 mqtt:

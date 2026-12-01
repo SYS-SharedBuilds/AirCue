@@ -1,0 +1,25 @@
+EVIDENCE_ID: E-017
+COMMAND: echo "=== PLATFORMIO CHECK ==="; (which pio && (cd firmware/esp32 && pio run) || echo "NOT VERIFIED: PlatformIO (pio) is not installed on this machine."); echo "=== FIRMWARE FILES ==="; ls -la firmware/esp32/ firmware/esp32/src/
+UTC_TIMESTAMP: 2026-12-01T05:28:09Z
+IST_TIMESTAMP: 2026-12-01T10:58:09+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== PLATFORMIO CHECK ===
+NOT VERIFIED: PlatformIO (pio) is not installed on this machine.
+=== FIRMWARE FILES ===
+firmware/esp32/:
+total 24
+drwxrwxr-x 4 yusuf yusuf 4096 Nov 19 13:55 .
+drwxrwxr-x 3 yusuf yusuf 4096 Nov 19 13:46 ..
+-rw-r--r-- 1 yusuf yusuf  430 Nov 19 13:55 README.md
+drwxrwxr-x 2 yusuf yusuf 4096 Nov 19 13:55 include
+-rw-r--r-- 1 yusuf yusuf  295 Nov 19 13:55 platformio.ini
+drwxrwxr-x 2 yusuf yusuf 4096 Nov 19 13:55 src
+
+firmware/esp32/src/:
+total 12
+drwxrwxr-x 2 yusuf yusuf 4096 Nov 19 13:55 .
+drwxrwxr-x 4 yusuf yusuf 4096 Nov 19 13:55 ..
+-rw-r--r-- 1 yusuf yusuf 1770 Nov 19 13:55 main.cpp

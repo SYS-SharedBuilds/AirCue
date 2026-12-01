@@ -1,0 +1,19 @@
+EVIDENCE_ID: E-013
+COMMAND: .venv/bin/python -c <message_bank_audit>
+UTC_TIMESTAMP: 2026-12-01T05:28:26Z
+IST_TIMESTAMP: 2026-12-01T10:58:26+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+Total bank entries: 400
+Passed validator: 400
+Reviewed: 0
+By language: {'en': 200, 'hi': 200}
+By slot: {'assembly': 80, 'dismissal': 80, 'other': 80, 'recess': 80, 'sports_pt': 80}
+=== 5 REAL EXAMPLES ===
+{"bank_key": "a0_h0_c0_assembly_en_neutral", "aqi_level": 0, "heat_level": 0, "slot": "assembly", "required_advice": ["RESUME_NORMAL_ACTIVITY"], "text": "Conditions are normal. Please resume normal morning assembly.", "passed": true, "clip_exists": true, "rms_dbfs": -17.6}
+{"bank_key": "a0_h0_c0_assembly_en_young", "aqi_level": 0, "heat_level": 0, "slot": "assembly", "required_advice": ["RESUME_NORMAL_ACTIVITY"], "text": "Conditions are normal. Please resume normal morning assembly.", "passed": true, "clip_exists": true, "rms_dbfs": -17.6}
+{"bank_key": "a0_h0_c0_assembly_hi_neutral", "aqi_level": 0, "heat_level": 0, "slot": "assembly", "required_advice": ["RESUME_NORMAL_ACTIVITY"], "text": "मौसम सामान्य है। कृपया प्रातःकालीन सभा सामान्य रूप से जारी रखें।", "passed": true, "clip_exists": true, "rms_dbfs": -17.6}
+{"bank_key": "a0_h0_c0_assembly_hi_young", "aqi_level": 0, "heat_level": 0, "slot": "assembly", "required_advice": ["RESUME_NORMAL_ACTIVITY"], "text": "मौसम सामान्य है। कृपया प्रातःकालीन सभा सामान्य रूप से जारी रखें।", "passed": true, "clip_exists": true, "rms_dbfs": -17.6}
+{"bank_key": "a0_h0_c0_dismissal_en_neutral", "aqi_level": 0, "heat_level": 0, "slot": "dismissal", "required_advice": ["RESUME_NORMAL_ACTIVITY"], "text": "Conditions are normal. Please resume normal dismissal.", "passed": true, "clip_exists": true, "rms_dbfs": -17.6}

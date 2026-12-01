@@ -1,9 +1,10 @@
 """Text-to-Speech (TTS) engine abstraction and offline test audio synthesizer.
 
 Backends:
-- 'beep': Generates valid synthetic WAV tone audio locally with no external network or TTS dependencies (ideal for tests and CI).
-- 'gtts': Google Text-to-Speech (requires network).
-- 'piper': Offline neural TTS engine (via local piper binary/voices).
+- 'voicestudio': Local VoiceStudio HTTP API (/v1/audio/speech)
+- 'piper': Offline neural TTS engine (via local piper binary/voices)
+- 'gtts': Google Text-to-Speech (requires network)
+- 'beep': Generates valid synthetic WAV tone audio locally with no external network or TTS dependencies (ideal for tests and CI)
 """
 from __future__ import annotations
 
@@ -12,6 +13,9 @@ import os
 import struct
 import wave
 from pathlib import Path
+from typing import Any
+
+from aircue.audio.voicestudio import VoiceStudioClient
 
 
 def synthesize_beep_wav(output_path: str | Path, duration_s: float = 0.5, freq_hz: float = 440.0) -> str:
@@ -54,19 +58,24 @@ def synthesize_speech(
     output_path: str | Path,
     backend: str = "beep",
     piper_voice: str | None = None,
+    voicestudio_client: VoiceStudioClient | None = None,
 ) -> str:
     """Synthesize speech for given text into output_path using requested backend."""
     out = Path(output_path)
     if backend == "beep":
         return synthesize_beep_wav(out)
+    elif backend == "voicestudio":
+        client = voicestudio_client or VoiceStudioClient()
+        try:
+            return str(client.synthesize_wav(text=text, language=language, output_path=out))
+        except Exception:
+            return synthesize_beep_wav(out)
     elif backend == "gtts":
         try:
             return synthesize_gtts(text, language, out)
         except Exception:
-            # Fallback to beep if offline or network fails
             return synthesize_beep_wav(out)
     elif backend == "piper":
-        # Check if piper command line is available
         import shutil
         import subprocess
 
@@ -76,7 +85,51 @@ def synthesize_speech(
             proc = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True)
             if proc.returncode == 0:
                 return str(out)
-        # Fallback to beep if piper binary or voice model is unavailable
         return synthesize_beep_wav(out)
     else:
         return synthesize_beep_wav(out)
+
+
+def synthesize_with_fallback(
+    text: str,
+    language: str,
+    output_path: str | Path,
+    fallback_chain: list[str] | tuple[str, ...] = ("voicestudio", "piper", "gtts", "beep"),
+    piper_voice: str | None = None,
+    voicestudio_client: VoiceStudioClient | None = None,
+) -> tuple[str, str]:
+    """Try each backend in `fallback_chain` until one succeeds; returns (path, engine_used)."""
+    out = Path(output_path)
+    for engine in fallback_chain:
+        if engine == "voicestudio":
+            client = voicestudio_client or VoiceStudioClient()
+            try:
+                return str(client.synthesize_wav(text=text, language=language, output_path=out)), "voicestudio"
+            except Exception:
+                continue
+        elif engine == "piper":
+            import shutil
+            import subprocess
+
+            piper_bin = shutil.which("piper")
+            if piper_bin and piper_voice and os.path.exists(piper_voice):
+                cmd = [piper_bin, "--model", piper_voice, "--output_file", str(out)]
+                proc = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True)
+                if proc.returncode == 0:
+                    return str(out), "piper"
+        elif engine == "gtts":
+            try:
+                return synthesize_gtts(text, language, out), "gtts"
+            except Exception:
+                continue
+        elif engine == "beep":
+            return synthesize_beep_wav(out), "beep"
+
+    return synthesize_beep_wav(out), "beep"
+
+
+def get_default_tts_metadata(backend: str) -> dict[str, Any]:
+    """Return engine/voice provenance defaults for manifest."""
+    if backend == "voicestudio":
+        return {"engine": "voicestudio", "voice": "default"}
+    return {"engine": backend, "voice": backend}

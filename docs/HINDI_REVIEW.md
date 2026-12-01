@@ -36,3 +36,22 @@ They contain **no** references to indoor ventilation, doors, or windows.
 | `reminder_4` | Neutral | अति आवश्यक स्मरण: वायु गुणवत्ता गंभीर है। बाहरी संपर्क से पूरी तरह बचें। | Urgent reminder: air quality is severe. Completely avoid outdoor exposure. | Verified | Urgent |
 | `improving` | Neutral | वायु गुणवत्ता में सुधार हो रहा है, फिर भी बाहरी गतिविधियाँ हल्की रखें। | Air quality is improving, yet keep outdoor activities light. | Verified | Balanced guidance |
 | `recovered` | Neutral | धन्यवाद। वायु गुणवत्ता पुनः अच्छी हो गई है। बाहरी गतिविधियाँ शुरू हो सकती हैं। | Thank you. Air quality is good again. Outdoor activities can begin. | Verified | Reassuring, polite |
+
+## Composite Scenario & Thermal Advice Phrases (Phase 2)
+
+| Scenario / Advice Code | Register | Hindi Text (Devanagari) | English Literal Meaning | Review Status | Reviewer Notes |
+|---|---|---|---|---|---|
+| `H3` Extreme Heat / Severe (`KEEP_STUDENTS_INDOORS`, `CANCEL_OUTDOOR_ACTIVITY`, `DRINK_WATER`) | Neutral | कृपया ध्यान दें: अत्यधिक गर्मी है, इसलिए सभी को भीतर रखें और खेल और पीटी रद्द करें। पानी पीते रहें। | Attention please: extreme heat, so keep everyone indoors and cancel sports and PT. Keep drinking water. | Pending Human Review | Needs native speaker check |
+| `AQI=2, H>=1` Poor Air + Heat (`MOVE_ACTIVITY_INDOORS`, `REDUCE_OUTDOOR_ACTIVITY`, `DRINK_WATER`) | Neutral | कृपया ध्यान दें: वायु खराब है, इसलिए बाहरी समय कम करें और खेल और पीटी भीतर स्थानांतरित करें। पानी पीते रहें। | Attention please: air is poor, so reduce outdoor time and move sports and PT indoors. Keep drinking water. | Pending Human Review | Needs native speaker check |
+| `H2` High Heat (`SEEK_SHADE`, `DRINK_WATER`, `LIMIT_HEAVY_EXERTION`, `SHIFT_ACTIVITY_TIME`) | Neutral | कृपया ध्यान दें: खेल और पीटी में तेज गर्मी है। छाया में रहें, पानी पिएं, अधिक श्रम न करें और समय बदलें। | Attention please: high heat during sports and PT. Stay in shade, drink water, avoid heavy exertion, and shift timing. | Pending Human Review | Needs native speaker check |
+| `H1` Caution Heat (`SEEK_SHADE`, `DRINK_WATER`, `LIGHT_CLOTHING`) | Neutral | कृपया ध्यान दें: गर्मी है, इसलिए हल्के कपड़े पहनें, छाया में रहें, पानी पिएं। | Attention please: it is warm, so wear light clothing, stay in shade, drink water. | Pending Human Review | Needs native speaker check |
+| `C1` Cool Morning (`WARM_CLOTHING`) | Neutral | कृपया ध्यान दें: सुबह ठंड है। कृपया प्रातःकालीन सभा में गर्म कपड़े पहनें। | Attention please: cool morning. Please wear warm clothing during morning assembly. | Pending Human Review | Needs native speaker check |
+| `Normal` (`RESUME_NORMAL_ACTIVITY`) | Neutral | मौसम सामान्य है। कृपया खेल और पीटी सामान्य रूप से जारी रखें। | Weather is normal. Please resume sports and PT normally. | Pending Human Review | Needs native speaker check |
+
+
+## Voice Enrollment & Consent Prompts (Phase 3)
+
+| Prompt Key | Purpose | Hindi Text (Devanagari) | English Equivalent | Review Status |
+|---|---|---|---|---|
+| `consent_hi` | Clip 1 Spoken Consent | मैं वयस्क हूँ और स्कूल की बाहरी घोषणाओं के लिए अपनी आवाज़ के उपयोग की अनुमति देता हूँ। | I am an adult and I authorize AirCue to use my own recorded voice for school outdoor advisories. | Pending Human Review |
+| `clip3_hi` | Clip 3 Enrollment Passage (10–15 s) | कृपया ध्यान दें। आज बाहर वायु गुणवत्ता खराब है, इसलिए खेल और व्यायाम की गतिविधियाँ भीतर आयोजित की जाएँगी। सभी विद्यार्थी समय-समय पर पानी पिएँ। | Attention please. Today outdoor air quality is poor, so sports and exercise activities will be held indoors. All students please drink water regularly. | Pending Human Review |

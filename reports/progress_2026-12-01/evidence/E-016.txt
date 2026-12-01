@@ -1,0 +1,71 @@
+EVIDENCE_ID: E-016
+COMMAND: echo "=== BENCHMARK PLAN ==="; .venv/bin/aircue benchmark plan; echo "=== DISCOVERED MODELS ==="; ls -la results/models/; echo "=== QUOTA ==="; cat results/quota.json; echo "=== SUMMARY.MD ==="; cat results/report/summary.md; echo "=== RAW RUN AUDIT ==="; .venv/bin/python -c "
+import json
+rows = [json.loads(l) for l in open(\"results/raw/latest_run.jsonl\") if l.strip()]
+print(\"Total raw rows:\", len(rows))
+by_m = {}
+for r in rows:
+    k = (r.get(\"model\"), r.get(\"task\"))
+    by_m[k] = by_m.get(k, 0) + 1
+for k, v in sorted(by_m.items()):
+    print(f\"  {k}: {v}\")
+"
+UTC_TIMESTAMP: 2026-12-01T05:28:09Z
+IST_TIMESTAMP: 2026-12-01T10:58:09+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== BENCHMARK PLAN ===
+AirCue Benchmark Execution Plan
+Target Models: 4
+Task 1 (Generation) samples per model: 160
+Task 2 (Decision) samples per model: 100
+Total calls per model: 260
+Total benchmark API calls: 1040
+Configured Daily Request Budget: 180
+Calls made today (UTC): 128 (Remaining: 52)
+Projected Run Duration: 6 days under free-tier quota.
+Note: A one-time $10 OpenRouter top-up reportedly raises the daily limit to 
+~1,000/day,
+allowing the entire benchmark to finish in a single day.
+=== DISCOVERED MODELS ===
+total 12
+drwxrwxr-x  2 yusuf yusuf 4096 Nov 19 14:00 .
+drwxrwxr-x 10 yusuf yusuf 4096 Nov 30 11:26 ..
+-rw-rw-r--  1 yusuf yusuf  973 Nov 19 14:00 discovered_2026-11-19.json
+=== QUOTA ===
+{
+  "2026-11-19": {
+    "calls": 128,
+    "total_tokens": 16768
+  },
+  "2026-11-20": {
+    "calls": 104,
+    "total_tokens": 13624
+  },
+  "2026-11-21": {
+    "calls": 32,
+    "total_tokens": 4192
+  },
+  "2026-11-30": {
+    "calls": 152,
+    "total_tokens": 20680
+  },
+  "2026-12-01": {
+    "calls": 128,
+    "total_tokens": 18304
+  }
+}=== SUMMARY.MD ===
+# AirCue Benchmark Evaluation Summary
+
+| Model | Task 1 Pass Rate | Task 2 Speak Acc | Task 2 Level Acc | p95 Latency (s) | Blocking Risk (>2s) |
+|---|---|---|---|---|---|
+| `mock/gemma-4-31b-it:mock` | 100.0% | 0.0% | 0.0% | 0.35s | 0.0% |
+| `mock/nemotron-3.5-lightning:mock` | 100.0% | 0.0% | 0.0% | 0.35s | 0.0% |
+=== RAW RUN AUDIT ===
+Total raw rows: 40
+  ('mock/gemma-4-31b-it:mock', 'task1_generation'): 10
+  ('mock/gemma-4-31b-it:mock', 'task2_decision'): 10
+  ('mock/nemotron-3.5-lightning:mock', 'task1_generation'): 10
+  ('mock/nemotron-3.5-lightning:mock', 'task2_decision'): 10

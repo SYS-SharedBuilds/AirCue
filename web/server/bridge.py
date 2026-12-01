@@ -5,11 +5,13 @@ import asyncio
 import io
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import yaml
 from dotenv import load_dotenv
 from gtts import gTTS
 
@@ -202,6 +204,306 @@ def handle_clip_preview(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _config_path() -> Path:
+    return Path("configs/aircue.yaml")
+
+
+def handle_get_config() -> dict[str, Any]:
+    path = _config_path()
+    if not path.exists():
+        return {"error": "configs/aircue.yaml not found"}
+    with open(path, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+    return {"config": cfg}
+
+
+def handle_save_config(data: dict[str, Any]) -> dict[str, Any]:
+    path = _config_path()
+    with open(path, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+
+    def deep_merge(dst: dict[str, Any], src: dict[str, Any]) -> dict[str, Any]:
+        for k, v in src.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                deep_merge(dst[k], v)
+            else:
+                dst[k] = v
+        return dst
+
+    updates = data.get("config", data)
+    if isinstance(updates, dict):
+        deep_merge(cfg, updates)
+        with open(path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
+    return {"ok": True, "config": cfg}
+
+
+def handle_get_bank(data: dict[str, Any]) -> dict[str, Any]:
+    bank_path = Path("data/message_bank.jsonl")
+    if not bank_path.exists():
+        return {"items": [], "summary": {"total": 0, "reviewed": 0, "pending": 0}}
+
+    items: list[dict[str, Any]] = []
+    reviewed_count = 0
+    with open(bank_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            if row.get("reviewed"):
+                reviewed_count += 1
+            clip_file = Path("clips") / f"{row.get('bank_key', '')}.wav"
+            row["clip_exists"] = clip_file.exists()
+            row["clip_url"] = f"/clips/{row['bank_key']}.wav" if clip_file.exists() else None
+            items.append(row)
+
+    total = len(items)
+    summary = {"total": total, "reviewed": reviewed_count, "pending": total - reviewed_count}
+
+    filt = data.get("filter", "all")
+    slot_f = data.get("slot")
+    lang_f = data.get("language")
+    limit = int(data.get("limit", 40))
+
+    filtered = []
+    for row in items:
+        if filt == "pending" and row.get("reviewed"):
+            continue
+        if filt == "reviewed" and not row.get("reviewed"):
+            continue
+        if slot_f and row.get("slot") != slot_f:
+            continue
+        if lang_f and row.get("language") != lang_f:
+            continue
+        filtered.append(row)
+
+    return {"items": filtered[:limit], "total_matching": len(filtered), "summary": summary}
+
+
+def handle_review_bank(data: dict[str, Any]) -> dict[str, Any]:
+    bank_path = Path("data/message_bank.jsonl")
+    bank_key = data.get("bank_key")
+    reviewed = bool(data.get("reviewed", True))
+    reviewer = data.get("reviewer", "school_staff")
+    new_text = data.get("text")
+
+    if not bank_key or not bank_path.exists():
+        return {"error": "Missing bank_key or bank file"}
+
+    rows: list[dict[str, Any]] = []
+    updated = None
+    with open(bank_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            if row.get("bank_key") == bank_key:
+                row["reviewed"] = reviewed
+                row["reviewer"] = reviewer if reviewed else None
+                if isinstance(new_text, str) and new_text.strip():
+                    row["text"] = new_text.strip()
+                updated = row
+            rows.append(row)
+
+    if updated is None:
+        return {"error": f"bank_key {bank_key} not found"}
+
+    with open(bank_path, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    return {"ok": True, "item": updated}
+
+
+def handle_get_timeline(data: dict[str, Any]) -> dict[str, Any]:
+    ann_path = Path("results/announcements.jsonl")
+    if not ann_path.exists():
+        return {"events": [], "stats": {"total": 0, "spoken": 0, "suppressed": 0, "max_aqi": 0}}
+
+    events: list[dict[str, Any]] = []
+    spoken_count = 0
+    suppressed_count = 0
+    max_aqi = 0.0
+
+    with open(ann_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            if row.get("spoken"):
+                spoken_count += 1
+            if row.get("suppressed"):
+                suppressed_count += 1
+            aqi_val = float(row.get("aqi") or 0.0)
+            if aqi_val > max_aqi:
+                max_aqi = aqi_val
+            clip_id = row.get("clip_id")
+            clip_file = Path("clips") / f"{clip_id}.wav" if clip_id else None
+            row["clip_exists"] = bool(clip_file and clip_file.exists())
+            row["clip_url"] = f"/clips/{clip_id}.wav" if row["clip_exists"] else None
+            events.append(row)
+
+    # Newest first
+    events.reverse()
+    limit = int(data.get("limit", 100))
+    return {
+        "events": events[:limit],
+        "stats": {
+            "total": len(events),
+            "spoken": spoken_count,
+            "suppressed": suppressed_count,
+            "max_aqi": round(max_aqi, 1),
+        },
+    }
+
+
+def handle_get_benchmark() -> dict[str, Any]:
+    raw_path = Path("results/raw/latest_run.jsonl")
+    quota_path = Path("results/quota.json")
+    summary_path = Path("results/report/summary.md")
+
+    quota = {}
+    if quota_path.exists():
+        with open(quota_path, encoding="utf-8") as f:
+            quota = json.load(f)
+
+    summary_md = summary_path.read_text(encoding="utf-8") if summary_path.exists() else ""
+
+    rows: list[dict[str, Any]] = []
+    if raw_path.exists():
+        with open(raw_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    rows.append(json.loads(line))
+
+    by_model: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        m = r.get("model", "unknown")
+        entry = by_model.setdefault(
+            m,
+            {
+                "model": m,
+                "t1_total": 0,
+                "t1_passed": 0,
+                "t2_total": 0,
+                "t2_speak_ok": 0,
+                "t2_level_ok": 0,
+                "latencies": [],
+                "errors": 0,
+            },
+        )
+        task = r.get("task", "")
+        if r.get("raw_error"):
+            entry["errors"] += 1
+        if r.get("latency_s") is not None:
+            entry["latencies"].append(float(r["latency_s"]))
+        if task == "task1_generation":
+            entry["t1_total"] += 1
+            if r.get("passed_all_rules"):
+                entry["t1_passed"] += 1
+        elif task == "task2_decision":
+            entry["t2_total"] += 1
+            if r.get("speak_correct"):
+                entry["t2_speak_ok"] += 1
+            if r.get("level_correct"):
+                entry["t2_level_ok"] += 1
+
+    leaderboard = []
+    for m, e in by_model.items():
+        lats = sorted(e["latencies"])
+        p50 = round(lats[len(lats) // 2], 2) if lats else 0.0
+        p95 = round(lats[min(len(lats) - 1, int(len(lats) * 0.95))], 2) if lats else 0.0
+        blocking = round(sum(1 for x in lats if x > 2.0) / len(lats) * 100.0, 1) if lats else 0.0
+        leaderboard.append({
+            "model": m,
+            "t1_pass_rate": round(e["t1_passed"] / e["t1_total"] * 100.0, 1) if e["t1_total"] else 0.0,
+            "t2_speak_acc": round(e["t2_speak_ok"] / e["t2_total"] * 100.0, 1) if e["t2_total"] else 0.0,
+            "t2_level_acc": round(e["t2_level_ok"] / e["t2_total"] * 100.0, 1) if e["t2_total"] else 0.0,
+            "p50_latency_s": p50,
+            "p95_latency_s": p95,
+            "blocking_risk_pct": blocking,
+            "total_runs": e["t1_total"] + e["t2_total"],
+            "errors": e["errors"],
+        })
+
+    return {
+        "leaderboard": leaderboard,
+        "total_records": len(rows),
+        "samples": rows[:10],
+        "quota": quota,
+        "summary_md": summary_md,
+    }
+
+
+def handle_run_benchmark(data: dict[str, Any]) -> dict[str, Any]:
+    use_mock = bool(data.get("mock", True))
+    cmd = [sys.executable, "-m", "aircue.cli", "benchmark"]
+    if use_mock:
+        cmd.append("--mock")
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    res = handle_get_benchmark()
+    res["run_exit_code"] = proc.returncode
+    res["run_stdout"] = proc.stdout[-500:] if proc.stdout else ""
+    return res
+
+
+def handle_get_diagnostics() -> dict[str, Any]:
+    from aircue.audio.voicestudio import VoiceStudioClient
+
+    cfg_res = handle_get_config().get("config", {})
+    vs_cfg = cfg_res.get("tts", {}).get("voicestudio", {})
+    vs_client = VoiceStudioClient(
+        base_url=vs_cfg.get("base_url", "http://127.0.0.1:3900"),
+        model=vs_cfg.get("model", "omnivoice"),
+        voice=vs_cfg.get("voice", "default"),
+    )
+    vs_status = vs_client.check_health()
+
+    snap_meta_path = Path("data/snapshots/aqi_snapshot_2026-11-30.json")
+    snap_meta = {}
+    if snap_meta_path.exists():
+        with open(snap_meta_path, encoding="utf-8") as f:
+            snap_meta = json.load(f)
+
+    manifest_path = Path("clips/manifest.json")
+    manifest_info = {}
+    if manifest_path.exists():
+        with open(manifest_path, encoding="utf-8") as f:
+            m = json.load(f)
+            manifest_info = {"backend": m.get("backend"), "total_clips": m.get("total_clips", 0)}
+
+    bank_summary = handle_get_bank({"limit": 1}).get("summary", {})
+
+    return {
+        "site": cfg_res.get("site", {}),
+        "audio_backend": cfg_res.get("audio", {}).get("backend", "beep"),
+        "agent_mode": cfg_res.get("agent", {}).get("mode", "bank"),
+        "has_openrouter_key": bool(os.environ.get("OPENROUTER_API_KEY")),
+        "has_openaq_key": bool(os.environ.get("OPENAQ_API_KEY")),
+        "voicestudio": {
+            "reachable": vs_status.reachable,
+            "base_url": vs_status.base_url,
+            "service_version": vs_status.service_version,
+            "models": vs_status.models,
+            "voices": vs_status.voices,
+            "error": vs_status.error,
+        },
+        "snapshot": {
+            "filename": snap_meta.get("csv_filename"),
+            "row_count": snap_meta.get("row_count", 0),
+            "min_timestamp": snap_meta.get("min_timestamp"),
+            "max_timestamp": snap_meta.get("max_timestamp"),
+            "locations_count": len(snap_meta.get("locations", [])),
+        },
+        "clips": manifest_info,
+        "message_bank": bank_summary,
+    }
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         print(json.dumps({"error": "No action specified"}))
@@ -231,6 +533,22 @@ def main() -> None:
         print(json.dumps(res))
     elif action == "clip_preview":
         print(json.dumps(handle_clip_preview(payload)))
+    elif action == "get_config":
+        print(json.dumps(handle_get_config()))
+    elif action == "save_config":
+        print(json.dumps(handle_save_config(payload)))
+    elif action == "get_bank":
+        print(json.dumps(handle_get_bank(payload)))
+    elif action == "review_bank":
+        print(json.dumps(handle_review_bank(payload)))
+    elif action == "get_timeline":
+        print(json.dumps(handle_get_timeline(payload)))
+    elif action == "get_benchmark":
+        print(json.dumps(handle_get_benchmark()))
+    elif action == "run_benchmark":
+        print(json.dumps(handle_run_benchmark(payload)))
+    elif action == "get_diagnostics":
+        print(json.dumps(handle_get_diagnostics()))
     elif action == "status":
         quota_path = Path("results/quota.json")
         quota = {}

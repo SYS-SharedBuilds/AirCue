@@ -37,9 +37,11 @@ To ensure long-term durability in Indian weather extremes (heat, monsoon, dust s
   - Do NOT place directly near kitchen exhaust flues, school bus parking lots, generator exhausts, or waste burning spots.
   - Position centrally adjacent to student congregation areas (morning assembly quadrangle, main playground).
 
-## 4. Optical PM Relative Humidity Compensation
+## 4. Optical PM Relative Humidity Compensation & BME280 Heat Metric
 Low-cost laser particle counters overestimate particulate mass at high relative humidity (>65%) due to aerosol hygroscopic growth.
 AirCue provides an optional empirical correction in `src/aircue/trigger/humidity.py`. For production deployment, co-locate the sensor node with a government CPCB CAAQMS reference station for 48 hours to calibrate empirical parameters.
+
+The ESP32 firmware (`firmware/esp32/src/main.cpp`) publishes `temperature` and `humidity` from the BME280 sensor over MQTT (`aircue/<site>/telemetry`). On the Raspberry Pi service (`aircue.control.service`), `compute_heat_metric_c()` derives `heat_metric_c` directly from these live BME280 readings to drive `HeatMonitor` and `ColdMonitor`.
 
 ## 5. Safety, Privacy & Medical Stance
 - **Zero Microphone Design**: AirCue contains **no microphone** and performs no voice recording. It is strictly an announcer, eliminating student privacy concerns.

@@ -1,6 +1,6 @@
 # AirCue: Outdoor Air-Quality Voice Announcer & LLM Benchmark System
 
-AirCue is an event-driven **outdoor air-quality voice alert system for schools** (assembly areas, sports fields, playgrounds, entrance/dismissal areas). It continuously monitors ambient particulate matter (PM2.5, PM10) and India CPCB National AQI, autonomously speaking over public address systems when conditions deteriorate or recover.
+AirCue is an event-driven **outdoor air-quality and heat-stress voice advisory system for schools** (assembly areas, sports fields, playgrounds, entrance/dismissal areas). It continuously monitors ambient particulate matter (PM2.5, PM10), India CPCB National AQI, and thermal stress (temperature/humidity), deterministically deciding when to speak and which advice is required, while an LLM writes validated English/Hindi phrasing spoken via VoiceStudio or offline fallbacks.
 
 AirCue is strictly for **outdoor environmental monitoring**. It does NOT monitor indoor ventilation or CO2, and never dispenses indoor advice (such as opening windows/doors).
 

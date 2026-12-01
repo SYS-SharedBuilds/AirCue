@@ -53,6 +53,8 @@ htmlcov/
 # Working and temporary data
 data/raw/*
 data/processed/*
+data/voices/
+data/setup/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 

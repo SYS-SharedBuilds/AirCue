@@ -1,0 +1,111 @@
+EVIDENCE_ID: E-006
+COMMAND: (cd web/client && npm run build) && fresh-clone make all-offline
+UTC_TIMESTAMP: 2026-12-01T05:26:46Z
+IST_TIMESTAMP: 2026-12-01T10:56:46+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== WEB CLIENT BUILD ===
+
+> client@1.0.0 build
+> vite build
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.js:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.93 kB │ gzip:  0.48 kB
+dist/assets/index-BXszzGla.css   24.79 kB │ gzip:  5.48 kB
+dist/assets/index-BAnYeytu.js   343.42 kB │ gzip: 93.80 kB
+
+✓ built in 777ms
+=== FRESH CLONE MAKE ALL-OFFLINE (from HEAD) ===
+.venv/bin/ruff check .
+All checks passed!
+.venv/bin/mypy src/aircue/trigger
+Success: no issues found in 5 source files
+.venv/bin/pytest tests/
+/home/yusuf/Desktop/AirCue/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+............                                                             [100%]
+=============================== warnings summary ===============================
+tests/test_integration.py::test_full_offline_pipeline
+  /home/yusuf/Desktop/AirCue/src/aircue/transport/mqtt.py:25: DeprecationWarning: Callback API version 1 is deprecated, update to latest version
+    self.client = mqtt.Client(client_id=client_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                                                         Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------------------------------------------
+/home/yusuf/Desktop/AirCue/src/aircue/__init__.py                                1      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/agent/__init__.py                          6      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/agent/bank.py                            104     73    30%   46-50, 53-56, 62-64, 67, 70, 83-140, 148-189, 197-233
+/home/yusuf/Desktop/AirCue/src/aircue/agent/generator.py                        94     40    57%   64-89, 136-144, 158-216, 232-260
+/home/yusuf/Desktop/AirCue/src/aircue/agent/templates.py                        73     46    37%   39, 47-53, 57, 61, 63, 67-73, 77, 81, 87-127
+/home/yusuf/Desktop/AirCue/src/aircue/agent/validate.py                         54      9    83%   87, 98, 107, 124, 128, 150-151, 167, 169
+/home/yusuf/Desktop/AirCue/src/aircue/audio/player.py                           51     34    33%   22, 29-31, 35-65, 69-74
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/metrics.py                     103     67    35%   31, 77-87, 91-101, 124-129, 146-177, 182-215
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/mock.py                         55     27    51%   35-51, 61-89, 120-123
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/quota.py                        40      5    88%   28-29, 35-36, 53
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/report.py                       50      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/runner.py                       84     45    46%   56-63, 95-150
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/scenarios.py                   106     47    56%   78, 89, 91, 93, 95, 121-129, 138-223
+/home/yusuf/Desktop/AirCue/src/aircue/benchmark/tasks.py                        87     46    47%   34, 74, 124-195, 204-278
+/home/yusuf/Desktop/AirCue/src/aircue/cli.py                                   444    444     0%   2-760
+/home/yusuf/Desktop/AirCue/src/aircue/config.py                                120      7    94%   152, 155, 165-169
+/home/yusuf/Desktop/AirCue/src/aircue/control/controls.py                       28     11    61%   18-19, 23, 27-29, 39, 41, 43-46
+/home/yusuf/Desktop/AirCue/src/aircue/control/leds.py                           10      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/control/schedule.py                       38      9    76%   27, 38, 50, 56-61
+/home/yusuf/Desktop/AirCue/src/aircue/control/service.py                        81      8    90%   54, 137, 147, 188, 240-244
+/home/yusuf/Desktop/AirCue/src/aircue/data/providers/open_meteo.py              45     33    27%   39-55, 67-115
+/home/yusuf/Desktop/AirCue/src/aircue/data/providers/open_meteo_weather.py     126    107    15%   40-41, 51-86, 91-95, 107-168, 178-240
+/home/yusuf/Desktop/AirCue/src/aircue/data/store.py                             55     39    29%   15-19, 24-36, 45-95, 100-105, 113
+/home/yusuf/Desktop/AirCue/src/aircue/llm/base.py                               16      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/llm/cache.py                              35     18    49%   21-25, 28-32, 35-37, 40-41, 44-46
+/home/yusuf/Desktop/AirCue/src/aircue/llm/openai_compat.py                      35     26    26%   23-26, 35-80
+/home/yusuf/Desktop/AirCue/src/aircue/llm/openrouter.py                         55     41    25%   16-26, 41-46, 60-64, 81-129
+/home/yusuf/Desktop/AirCue/src/aircue/llm/parsing.py                            29      3    90%   18, 39-40
+/home/yusuf/Desktop/AirCue/src/aircue/llm/prompts.py                            15      1    93%   56
+/home/yusuf/Desktop/AirCue/src/aircue/llm/validators.py                         61     17    72%   62, 74, 83, 90, 96, 111-123
+/home/yusuf/Desktop/AirCue/src/aircue/messages/builder.py                       31      2    94%   25, 45
+/home/yusuf/Desktop/AirCue/src/aircue/messages/templates.py                     11      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/replay/replay.py                          22      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/setup/__init__.py                          2      2     0%   2-9
+/home/yusuf/Desktop/AirCue/src/aircue/setup/state.py                           125    125     0%   2-185
+/home/yusuf/Desktop/AirCue/src/aircue/setup/web_api.py                         169    169     0%   2-316
+/home/yusuf/Desktop/AirCue/src/aircue/transport/mqtt.py                         49     24    51%   32, 35-40, 43, 46-50, 53-56, 62-63, 66-70
+/home/yusuf/Desktop/AirCue/src/aircue/transport/sources.py                      77     27    65%   43, 47, 71-74, 92, 96, 103-107, 110-132, 135
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/advice.py                         91      2    98%   62-63
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/aqi.py                            56      6    89%   57, 66, 71-75
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/engine.py                         70      0   100%
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/heat.py                          149     88    41%   49-78, 90-96, 105-120, 129-144, 190, 193, 208-209, 212-274, 297, 320
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/humidity.py                       11      9    18%   24-35
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/levels.py                         23      1    96%   36
+/home/yusuf/Desktop/AirCue/src/aircue/trigger/scenario.py                       84      4    95%   167, 182-184
+/home/yusuf/Desktop/AirCue/src/aircue/voice/__init__.py                          5      5     0%   2-17
+/home/yusuf/Desktop/AirCue/src/aircue/voice/consent.py                          63     63     0%   2-142
+/home/yusuf/Desktop/AirCue/src/aircue/voice/intelligibility.py                  30     30     0%   2-46
+/home/yusuf/Desktop/AirCue/src/aircue/voice/quality.py                         109    109     0%   2-192
+/home/yusuf/Desktop/AirCue/src/aircue/voice/registry.py                        175    175     0%   2-341
+----------------------------------------------------------------------------------------------------------
+TOTAL                                                                         3453   2044    41%
+12 passed, 1 warning in 13.26s
+.venv/bin/python -m aircue.cli clips build --backend beep
+Building audio clips using backend 'beep' into 'clips'...
+Successfully generated/verified 200 audio clips.
+.venv/bin/python -m aircue.cli benchmark run --mock --limit 10
+Starting AirCue Benchmark Suite (Mock=True, Limit=10)...
+Benchmark run complete. Processed 40 items.
+Reports generated into 'results/report/' and 'paper/tables/'.
+.venv/bin/python -m aircue.cli benchmark report
+Successfully generated reports from 40 records.
+All offline quality checks and mock benchmark pipeline passed successfully.

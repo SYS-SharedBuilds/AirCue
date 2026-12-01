@@ -1,0 +1,10 @@
+EVIDENCE_ID: E-005
+COMMAND: .venv/bin/ruff check src tests && .venv/bin/mypy src/aircue/trigger
+UTC_TIMESTAMP: 2026-12-01T05:26:46Z
+IST_TIMESTAMP: 2026-12-01T10:56:46+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+All checks passed!
+Success: no issues found in 7 source files

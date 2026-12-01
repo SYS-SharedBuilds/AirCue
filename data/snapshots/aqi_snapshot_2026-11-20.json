@@ -1,5 +1,7 @@
 {
   "snapshot_date": "2026-11-20",
+  "superseded_by": "aqi_snapshot_2026-11-30.csv",
+  "superseded_reason": "Included 5,885 future Open-Meteo forecast rows (max_timestamp 2026-11-24 > fetched_at 2026-11-20); replaced by forecast-filtered, weather-enriched snapshot.",
   "csv_filename": "aqi_snapshot_2026-11-20.csv",
   "sha256": "51a6e11e8668ce3e31a4df33f725aecaec2c81ed57fa9c76ee02026c17ed4509",
   "row_count": 217370,

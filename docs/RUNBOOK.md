@@ -44,6 +44,12 @@ aircue data update
 crontab deploy/cron.example
 ```
 
+### D. Attach Weather (Temperature & Humidity)
+```bash
+aircue weather fetch
+```
+*Expected Output*: Stitches Open-Meteo Archive + recent Forecast (`forecast_days=0`) per location/hour and writes `temperature_c`, `humidity_pct`, `apparent_temp_c`, `heat_metric_c`, `heat_level`, `cold_level`, `weather_source`.
+
 ---
 
 ## 3. Trigger State Machine Replay & Tuning
@@ -67,6 +73,16 @@ aircue clips build --backend beep
 
 # Pregenerate with gTTS (internet required) or piper-tts
 aircue clips build --backend gtts --force
+
+# Check local VoiceStudio server & test en/hi renders
+aircue tts doctor
+
+# Build & review the scenario message bank, then render clips with VoiceStudio
+aircue agent bank build
+aircue agent bank export
+# (after human review of results/bank_review/bank_review_*.csv)
+# aircue agent bank review results/bank_review/bank_review_en.csv
+aircue clips build --tts voicestudio --force
 ```
 *Generated Artifact*: Pre-rendered WAV files and `clips/manifest.json`.
 
@@ -89,18 +105,23 @@ aircue benchmark plan
 ### C. Run Benchmark (Offline Mock Mode)
 ```bash
 aircue benchmark run --mock --limit 10
+aircue benchmark v2 --mock --limit 10
 ```
 
-### D. Run Benchmark (Live with OpenRouter Key)
+### D. Run Benchmark V2 (Live with OpenRouter Key)
 1. Add key to `.env`:
    ```bash
    echo "OPENROUTER_API_KEY=your_key_here" >> .env
    ```
-2. Run benchmark:
+2. Run Benchmark V2 (resumes cleanly under daily free-tier quota):
    ```bash
-   aircue benchmark run
+   aircue benchmark v2
    ```
-*Resume Support*: The runner automatically logs progress to `results/raw/latest_run.jsonl`. When the daily 180-request quota is hit, it halts cleanly. Simply re-run on subsequent days to resume without duplicate calls.
+3. Select winner and generate blinded human-evaluation rating sheets:
+   ```bash
+   aircue benchmark winner
+   aircue benchmark rating-sheets
+   ```
 
 ### E. Compile Reports & LaTeX Tables
 ```bash
@@ -154,3 +175,40 @@ To evaluate Anthropic Claude models once an API key is available:
 1. Put `ANTHROPIC_API_KEY=your_key` in `.env`.
 2. In `configs/benchmark.yaml`, toggle `anthropic.enabled: true`.
 3. Re-run `aircue benchmark run`.
+
+
+---
+
+## 7. Personalized Voice Enrollment, HTTPS on Phone, & Edge Clip Sync
+
+### A. Start VoiceStudio & Check Health
+```bash
+# Launch VoiceStudio on laptop/hub (default port 3900; override with OMNIVOICE_PORT)
+~/.local/bin/VoiceStudio &
+aircue tts doctor
+```
+
+### B. Local HTTPS for Phone Microphone (`getUserMedia`)
+Browsers block `getUserMedia` on plain `http://aircue.local`. Generate a locally trusted certificate with `mkcert`:
+```bash
+mkcert -install
+mkcert aircue.local localhost 127.0.0.1
+aircue web --host 0.0.0.0 --port 8443 --ssl-certfile aircue.local+2.pem --ssl-keyfile aircue.local+2-key.pem
+```
+Install `mkcert -CAROOT/rootCA.pem` once on the phone (or use the WAV/MP3/M4A file upload fallback).
+
+### C. CLI Voice Lifecycle & Edge Sync
+```bash
+# Enroll (with explicit consent flags), test intelligibility, and activate
+aircue voice enroll --name "Speaker Name" --clip1 c1.wav --clip2 c2.wav --clip3 c3.wav --consent --adult-own-voice
+aircue voice test <voice_id>
+aircue voice activate <voice_id>
+
+# Re-render reviewed bank for the active voice and sync to Raspberry Pi
+aircue clips build --tts voicestudio --voice <voice_id> --require-reviewed --force
+aircue clips sync --target pi@aircue.local:/opt/aircue/clips/ --method rsync --dry-run
+
+# Inspect audit log or delete voice + VoiceStudio profile
+aircue voice audit
+aircue voice delete <voice_id>
+```

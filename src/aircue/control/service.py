@@ -1,6 +1,6 @@
 """AirCue Runtime Orchestration Service.
 
-Wires telemetry source -> trigger engine -> message builder -> audio player.
+Wires telemetry source -> ScenarioMonitor (AQI + Heat + Cold) -> ScenarioAgent -> audio player.
 Maintains decision logging into results/announcements.jsonl.
 """
 from __future__ import annotations
@@ -9,18 +9,27 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aircue.agent.bank import MessageBank, bank_key_for_scenario
+from aircue.agent.generator import ScenarioAgent
 from aircue.audio.player import AudioPlayer, NullPlayer
 from aircue.config import AirCueConfig
 from aircue.control.controls import SystemControls
 from aircue.control.leds import get_led_state
 from aircue.control.schedule import SchoolSchedule
-from aircue.messages.builder import build_message
+from aircue.llm.cache import WordingCache
 from aircue.transport.mqtt import MqttClient
 from aircue.transport.sources import BaseTelemetrySource, TelemetryReading
 from aircue.trigger.aqi import calculate_cpcb_aqi
-from aircue.trigger.engine import AQIMonitor, Event
+from aircue.trigger.engine import AQIMonitor
+from aircue.trigger.heat import (
+    ColdMonitor,
+    HeatMonitor,
+    ThermalLevelSpec,
+    compute_heat_metric_c,
+)
 from aircue.trigger.humidity import correct_pm_for_humidity
 from aircue.trigger.levels import LevelSpec
+from aircue.trigger.scenario import ScenarioEvent, ScenarioMonitor
 
 
 class AirCueService:
@@ -32,6 +41,7 @@ class AirCueService:
         source: BaseTelemetrySource,
         log_file: str | Path = "results/announcements.jsonl",
         use_null_player: bool = False,
+        agent: ScenarioAgent | None = None,
     ) -> None:
         self.config = config
         self.source = source
@@ -56,14 +66,68 @@ class AirCueService:
             levels=level_specs if level_specs else None,
         )
 
+        heat_specs: dict[int, ThermalLevelSpec] = {
+            lvl: ThermalLevelSpec(
+                level=lvl,
+                code=c.code,
+                name=c.name,
+                enter_c=float(c.enter_c),
+                exit_c=float(c.exit_c),
+                reminder_seconds=float(c.reminder_seconds),
+            )
+            for lvl, c in self.config.trigger.heat.levels.items()
+        }
+        self.heat_monitor = HeatMonitor(
+            confirm_seconds=float(self.config.trigger.heat.confirm_seconds),
+            min_confirm_samples=self.config.trigger.heat.min_confirm_samples,
+            max_gap_seconds=float(self.config.trigger.heat.max_gap_seconds),
+            levels=heat_specs if heat_specs else None,
+            enabled=self.config.trigger.heat.enabled,
+        )
+
+        cold_specs: dict[int, ThermalLevelSpec] = {
+            lvl: ThermalLevelSpec(
+                level=lvl,
+                code=c.code,
+                name=c.name,
+                enter_c=float(c.enter_c),
+                exit_c=float(c.exit_c),
+                reminder_seconds=float(c.reminder_seconds),
+            )
+            for lvl, c in self.config.trigger.cold.levels.items()
+        }
+        self.cold_monitor = ColdMonitor(
+            confirm_seconds=float(self.config.trigger.cold.confirm_seconds),
+            min_confirm_samples=self.config.trigger.cold.min_confirm_samples,
+            max_gap_seconds=float(self.config.trigger.cold.max_gap_seconds),
+            levels=cold_specs if cold_specs else None,
+            enabled=self.config.trigger.cold.enabled,
+        )
+
+        self.scenario_monitor = ScenarioMonitor(
+            aqi_monitor=self.engine,
+            heat_monitor=self.heat_monitor,
+            cold_monitor=self.cold_monitor,
+            site=self.config.site.name,
+        )
+
+        self.agent = agent or ScenarioAgent(
+            mode=self.config.agent.mode,
+            require_reviewed=self.config.agent.require_reviewed,
+            timeout_seconds=self.config.agent.timeout_seconds,
+            cache=WordingCache(Path(self.config.agent.cache_dir) / "wording_cache.json"),
+            bank=MessageBank(self.config.agent.bank_path),
+            model_name=self.config.agent.llm.model,
+        )
+
         self.schedule = SchoolSchedule(self.config.schedule, timezone=self.config.site.timezone)
         self.controls = SystemControls()
         self.player = NullPlayer() if use_null_player else AudioPlayer()
         self.mqtt_client = MqttClient(broker=self.config.mqtt.broker, port=self.config.mqtt.port)
         self.site_id = self.config.site.id
 
-    def handle_telemetry(self, reading: TelemetryReading) -> Event | None:
-        """Process an incoming telemetry reading through full pipeline."""
+    def handle_telemetry(self, reading: TelemetryReading) -> ScenarioEvent | None:
+        """Process an incoming telemetry reading through full scenario pipeline."""
         now_ts = reading.timestamp
         dt = datetime.fromtimestamp(now_ts, tz=UTC)
 
@@ -77,16 +141,37 @@ class AirCueService:
                 rh_threshold=self.config.trigger.humidity_correction.rh_threshold,
             )
 
-        # 2. Derive AQI
+        # 2. Derive AQI and Heat Metric
         aqi = reading.aqi
         if aqi is None and pm25 is not None:
             aqi = calculate_cpcb_aqi(pm25, reading.pm10)
 
-        # 3. Update state machine
-        event = self.engine.update(aqi, now=now_ts)
+        heat_metric_c = compute_heat_metric_c(
+            reading.temperature,
+            reading.humidity,
+            apparent_temp_c=reading.apparent_temp,
+            metric=self.config.trigger.heat.metric,
+        )
+
+        slot = self.schedule.get_current_slot(dt)
+        time_of_day = dt.strftime("%H:%M")
+
+        # 3. Update composite ScenarioMonitor
+        event = self.scenario_monitor.update(
+            aqi=aqi,
+            heat_metric_c=heat_metric_c,
+            temperature_c=reading.temperature,
+            now=now_ts,
+            slot=slot,
+            time_of_day=time_of_day,
+            pm2_5=pm25,
+            pm10=reading.pm10,
+            apparent_temp_c=reading.apparent_temp,
+            humidity_pct=reading.humidity,
+        )
 
         # 4. Update LEDs regardless of speech suppression
-        current_lvl = self.engine.current_level
+        current_lvl = max(self.engine.current_level, self.heat_monitor.current_level)
         led = get_led_state(current_lvl)
         self.mqtt_client.publish(
             f"aircue/{self.site_id}/led",
@@ -102,34 +187,48 @@ class AirCueService:
             if ctrl_suppressed:
                 suppressed, reason = True, ctrl_reason
 
-        # 6. If event occurred, process announcement
+        # 6. If scenario event occurred, generate/lookup message & play clip
         if event is not None:
-            slot = self.schedule.get_current_slot(dt)
-            msg = build_message(
-                event,
-                language=self.config.messages.default_language,
-                tone=self.config.messages.default_tone,
-                slot=slot,
+            lang = self.config.messages.default_language
+            tone = self.config.messages.default_tone
+            decision = self.agent.generate(event.scenario, language=lang, tone=tone)
+            clip_id = bank_key_for_scenario(
+                event.scenario.aqi_level,
+                event.scenario.heat_level,
+                event.scenario.cold_level,
+                event.scenario.slot,
+                lang,
+                tone,
             )
 
             spoken = False
             if not suppressed:
-                clip_path = Path(self.config.audio.clips_dir) / f"{msg.clip_id}.wav"
+                clip_path = Path(self.config.audio.clips_dir) / f"{clip_id}.wav"
                 spoken = self.player.play(clip_path)
 
-            # Record announcement decision log
             log_entry = {
                 "timestamp": dt.isoformat(),
                 "ts_epoch": now_ts,
                 "event_kind": event.kind,
-                "level": event.level,
-                "aqi": event.aqi,
+                "scenario": {
+                    "aqi_level": event.scenario.aqi_level,
+                    "heat_level": event.scenario.heat_level,
+                    "cold_level": event.scenario.cold_level,
+                    "slot": event.scenario.slot,
+                    "aqi": event.scenario.aqi,
+                    "temperature_c": event.scenario.temperature_c,
+                    "apparent_temp_c": event.scenario.apparent_temp_c,
+                    "humidity_pct": event.scenario.humidity_pct,
+                },
+                "required_advice": sorted(event.scenario.required_advice),
+                "message_source": decision.source,
+                "validation_passed": decision.validation.passed,
+                "validation_rules": decision.validation.rule_results,
+                "message_text": decision.text,
+                "chosen_clip": f"{clip_id}.wav",
                 "spoken": spoken,
                 "suppressed": suppressed,
                 "suppression_reason": reason,
-                "message_text": msg.text,
-                "clip_id": msg.clip_id,
-                "slot": slot,
             }
             with open(self.log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(log_entry, ensure_ascii=False) + "\n")

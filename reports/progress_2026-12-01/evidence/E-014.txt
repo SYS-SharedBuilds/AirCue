@@ -1,0 +1,12 @@
+EVIDENCE_ID: E-014
+COMMAND: .venv/bin/python -c <script>
+UTC_TIMESTAMP: 2026-12-01T05:27:41Z
+IST_TIMESTAMP: 2026-12-01T10:57:41+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+Backend: beep Total clips in manifest: 600
+Missing WAV files: 0
+Engines: {'beep': 600}
+RMS dBFS min=-17.60, max=-17.60, mean=-17.60

@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator
 import pandas as pd
 
 from aircue.data.providers.open_meteo import fetch_open_meteo_city
+from aircue.data.providers.open_meteo_weather import fetch_weather_for_range
 
 
 class TelemetryReading:
@@ -20,6 +21,7 @@ class TelemetryReading:
         pm10: float | None = None,
         temperature: float | None = None,
         humidity: float | None = None,
+        apparent_temp: float | None = None,
         aqi: float | None = None,
         site: str = "default",
     ) -> None:
@@ -28,6 +30,7 @@ class TelemetryReading:
         self.pm10 = pm10
         self.temperature = temperature
         self.humidity = humidity
+        self.apparent_temp = apparent_temp
         self.aqi = aqi
         self.site = site
 
@@ -75,6 +78,9 @@ class CsvReplaySource(BaseTelemetrySource):
                 timestamp=ts,
                 pm2_5=row.get("pm2_5"),
                 pm10=row.get("pm10"),
+                temperature=row.get("temperature_c"),
+                humidity=row.get("humidity_pct"),
+                apparent_temp=row.get("apparent_temp_c"),
                 aqi=row.get("cpcb_aqi"),
                 site=self.location,
             )
@@ -107,10 +113,16 @@ class ApiPollSource(BaseTelemetrySource):
                 rows = fetch_open_meteo_city(self.lat, self.lon, self.location, past_days=1)
                 if rows:
                     latest = rows[-1]
+                    today_str = str(latest.get("timestamp", ""))[:10]
+                    w_map = fetch_weather_for_range(self.lat, self.lon, today_str, today_str, past_days_forecast=2)
+                    latest_w = list(w_map.values())[-1] if w_map else {}
                     reading = TelemetryReading(
                         timestamp=time.time(),
                         pm2_5=latest.get("pm2_5"),
                         pm10=latest.get("pm10"),
+                        temperature=latest_w.get("temperature_c"),
+                        humidity=latest_w.get("humidity_pct"),
+                        apparent_temp=latest_w.get("apparent_temp_c"),
                         aqi=latest.get("cpcb_aqi"),
                         site=self.location,
                     )

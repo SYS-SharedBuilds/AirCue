@@ -1,0 +1,96 @@
+EVIDENCE_ID: E-001
+COMMAND: echo "=== REMOTE ==="; git remote -v; echo "=== BRANCH & TAG ==="; git branch --show-current; git describe --tags --always 2>&1 || true; echo "=== FULL LOG ==="; git log --format="%h | %ai | %an | %s"; echo "=== TODAY LOG ==="; git log --since="2026-12-01 00:00 +05:30" --stat; echo "=== LAST 7 DAYS ==="; git log --since="7 days ago" --oneline; echo "=== STATUS SUMMARY ==="; git status --short | head -n 60
+UTC_TIMESTAMP: 2026-12-01T05:26:22Z
+IST_TIMESTAMP: 2026-12-01T10:56:22+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 546
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+=== REMOTE ===
+origin	https://github.com/SYS-SharedBuilds/AirCue.git (fetch)
+origin	https://github.com/SYS-SharedBuilds/AirCue.git (push)
+=== BRANCH & TAG ===
+main
+dea6ef8
+=== FULL LOG ===
+dea6ef8 | 2026-11-21 14:07:02 +0530 | Yusuf Malu Bhai Wala | feat: add conversational AQI intelligence model and dual-tab voice studio
+c86b64d | 2026-11-21 12:14:29 +0530 | Yusuf Malu Bhai Wala | feat(ui): redesign web client to match Claude.ai editorial aesthetic and remove AI clichés
+93a04d0 | 2026-11-21 12:02:53 +0530 | Yusuf Malu Bhai Wala | feat(web): build full-fledged React and Node.js web application for AirCue
+a79a22f | 2026-11-21 11:52:15 +0530 | Yusuf Malu Bhai Wala | feat(llm): connect live OpenRouter client and build interactive web testbed
+63df339 | 2026-11-20 13:00:11 +0530 | Yusuf Malu Bhai Wala | feat(data): ingest real OpenAQ v3 physical ground station localities across Madhya Pradesh
+282d2b8 | 2026-11-20 12:20:52 +0530 | Yusuf Malu Bhai Wala | feat(data): expand dataset to full statewide coverage of all 55 districts in Madhya Pradesh
+e4b17f3 | 2026-11-20 11:59:39 +0530 | Yusuf Malu Bhai Wala | feat(data): switch dataset scope exclusively to 14 cities across Madhya Pradesh
+76d30db | 2026-11-19 14:07:38 +0530 | Yusuf Malu Bhai Wala | chore(results): update paper tables, figures, and benchmark metrics artifacts
+7316ece | 2026-11-19 14:07:24 +0530 | Yusuf Malu Bhai Wala | fix(cli): wire clips build and ruff targets in Makefile and CLI
+0ba3c5c | 2026-11-19 14:06:00 +0530 | Yusuf Malu Bhai Wala | chore(ci): add GitHub Actions workflow, integration tests, and comprehensive system runbooks
+8d8fc41 | 2026-11-19 14:03:20 +0530 | Yusuf Malu Bhai Wala | feat(paper): add IEEE LaTeX paper source, verified bibliography, results macros, and Makefile
+cca5cb0 | 2026-11-19 14:02:20 +0530 | Yusuf Malu Bhai Wala | feat(replay): implement historical replay analysis, timeline plotting, and Streamlit dashboard
+35b7bf7 | 2026-11-19 14:01:25 +0530 | Yusuf Malu Bhai Wala | feat(benchmark): implement LLM client abstractions, model discovery, benchmark runner, and reporting pipeline
+98a0c89 | 2026-11-19 13:56:39 +0530 | Yusuf Malu Bhai Wala | feat(orchestration): implement service pipeline, controls, simulated node, and outdoor hardware specs
+1fc677f | 2026-11-19 13:54:19 +0530 | Yusuf Malu Bhai Wala | feat(data): implement Open-Meteo fetcher, dataset store, and commit real 92-day multi-city snapshot
+bc6b2f6 | 2026-11-19 13:52:30 +0530 | Yusuf Malu Bhai Wala | feat(audio): add message templates, Hindi review catalog, TTS synthesis and clip builder
+f51357f | 2026-11-19 13:50:58 +0530 | Yusuf Malu Bhai Wala | feat(trigger): implement India CPCB AQI calculation and deterministic trigger engine
+832065e | 2026-11-19 13:48:58 +0530 | Yusuf Malu Bhai Wala | feat(core): initialize AirCue package layout, configs, and CLI structure
+=== TODAY LOG ===
+=== LAST 7 DAYS ===
+=== STATUS SUMMARY ===
+ M .gitignore
+ M README.md
+ M clips/manifest.json
+ M configs/aircue.yaml
+ M configs/benchmark.yaml
+ M data/snapshots/aqi_snapshot_2026-11-20.json
+ M docs/DATA.md
+ M docs/DECISIONS.md
+ M docs/HARDWARE.md
+ M docs/HINDI_REVIEW.md
+ M docs/RUNBOOK.md
+ M paper/build_results.py
+ M paper/figures/model_pass_rates.pdf
+ M paper/main.tex
+ M paper/refs.bib
+ M results/announcements.jsonl
+ M results/quota.json
+ M results/raw/latest_run.jsonl
+ M src/aircue/audio/clips.py
+ M src/aircue/audio/tts.py
+ M src/aircue/benchmark/metrics.py
+ M src/aircue/benchmark/mock.py
+ M src/aircue/benchmark/runner.py
+ M src/aircue/benchmark/scenarios.py
+ M src/aircue/benchmark/tasks.py
+ M src/aircue/cli.py
+ M src/aircue/config.py
+ M src/aircue/control/service.py
+ M src/aircue/dashboard/app.py
+ M src/aircue/data/inspect.py
+ M src/aircue/data/providers/open_meteo.py
+ M src/aircue/data/store.py
+ M src/aircue/transport/sources.py
+ M src/aircue/trigger/advice.py
+ M web/client/index.html
+ M web/client/node_modules/.package-lock.json
+ M web/client/node_modules/postcss/README.md
+ M web/client/node_modules/postcss/package.json
+ M web/client/package-lock.json
+ M web/client/package.json
+ M web/client/src/index.css
+ M web/client/src/main.jsx
+ M web/server/bridge.py
+ M web/server/index.js
+?? clips/a0_h0_c0_assembly_en_neutral.wav
+?? clips/a0_h0_c0_assembly_en_young.wav
+?? clips/a0_h0_c0_assembly_hi_neutral.wav
+?? clips/a0_h0_c0_assembly_hi_young.wav
+?? clips/a0_h0_c0_dismissal_en_neutral.wav
+?? clips/a0_h0_c0_dismissal_en_young.wav
+?? clips/a0_h0_c0_dismissal_hi_neutral.wav
+?? clips/a0_h0_c0_dismissal_hi_young.wav
+?? clips/a0_h0_c0_other_en_neutral.wav
+?? clips/a0_h0_c0_other_en_young.wav
+?? clips/a0_h0_c0_other_hi_neutral.wav
+?? clips/a0_h0_c0_other_hi_young.wav
+?? clips/a0_h0_c0_recess_en_neutral.wav
+?? clips/a0_h0_c0_recess_en_young.wav
+?? clips/a0_h0_c0_recess_hi_neutral.wav
+?? clips/a0_h0_c0_recess_hi_young.wav

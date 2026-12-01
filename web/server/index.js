@@ -129,6 +129,90 @@ app.post('/api/clips/preview', async (req, res) => {
   }
 });
 
+// 7. System Config (configs/aircue.yaml)
+app.get('/api/config', async (req, res) => {
+  try {
+    const data = await callBridge('get_config');
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/config', async (req, res) => {
+  try {
+    const data = await callBridge('save_config', req.body);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 8. Message Bank & Review (data/message_bank.jsonl)
+app.get('/api/bank', async (req, res) => {
+  try {
+    const data = await callBridge('get_bank', {
+      filter: req.query.filter || 'all',
+      slot: req.query.slot || undefined,
+      language: req.query.language || undefined,
+      limit: parseInt(req.query.limit || '40', 10),
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/bank/review', async (req, res) => {
+  try {
+    const data = await callBridge('review_bank', req.body);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 9. Timeline & Audit Logs (results/announcements.jsonl)
+app.get('/api/timeline', async (req, res) => {
+  try {
+    const data = await callBridge('get_timeline', {
+      limit: parseInt(req.query.limit || '100', 10),
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 10. Benchmark Results & Runner
+app.get('/api/benchmark', async (req, res) => {
+  try {
+    const data = await callBridge('get_benchmark');
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/benchmark/run', async (req, res) => {
+  try {
+    const data = await callBridge('run_benchmark', req.body);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 11. System Diagnostics
+app.get('/api/diagnostics', async (req, res) => {
+  try {
+    const data = await callBridge('get_diagnostics');
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Fallback to React index.html for client-side routing
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/clips')) {

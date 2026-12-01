@@ -78,9 +78,24 @@ Tidy CSV structure (`data/snapshots/aqi_snapshot_<date>.csv`):
 - `ozone`, `no2`, `so2`, `co`: Trace gas concentrations.
 - `cpcb_aqi`: Calculated India CPCB National AQI from PM sub-indices.
 - `cpcb_category`: CPCB category (`Good`, `Satisfactory`, `Moderate`, `Poor`, `Very Poor`, `Severe`).
-- `provider`: `open_meteo`.
-- `dataset_kind`: `model_cams`.
-- `fetched_at`: Ingestion timestamp.
+- `provider`: `open_meteo` or `openaq_cpcb`.
+- `dataset_kind`: `model_cams` or `measured_station`.
+- `fetched_at`: Ingestion timestamp (enforced: `timestamp <= fetched_at`, zero future forecast rows).
+- `temperature_c`: Ambient 2m air temperature (°C) from Open-Meteo Archive/Forecast (**gridded reanalysis/model data**, not a school-ground thermometer).
+- `humidity_pct`: Relative humidity at 2m (%).
+- `apparent_temp_c`: Steadman apparent temperature (°C).
+- `heat_metric_c`: Configured thermal stress metric (`apparent_temperature` default, or Rothfusz `heat_index`).
+- `heat_level`: Deterministic heat level (`0`=Comfortable, `1`=Caution, `2`=High, `3`=Extreme; defaults to confirm with school/health guidance).
+- `cold_level`: Deterministic cold level (`0`=Normal, `1`=Cool; disabled by default).
+- `weather_source`: `open_meteo_archive` or `open_meteo_forecast` (live node uses `bme280`).
+
+## Snapshot Provenance & Supersession
+- `aqi_snapshot_2026-11-30.csv` (210,770 rows: 89,330 `measured_station` + 121,440 `model_cams`, 100% weather-enriched via `open_meteo_archive`, zero future rows).
+- `aqi_snapshot_2026-11-20.csv` is marked **superseded** in its JSON manifest because it included 5,885 future Open-Meteo forecast rows (`max_timestamp = 2026-11-24`).
+
+## Third-Party Software & Licensing
+- **VoiceStudio** (`debpalash/VoiceStudio` v0.5.8, GNU AGPL-3.0) is used strictly as a separate local HTTP TTS service (`/v1/audio/speech`). Zero AGPL code is copied or vendored into AirCue.
+- Only built-in or newly designed voices are used; no real person's voice is cloned without written consent.
 
 ## Incremental Maintenance Cron
 Because Open-Meteo provides a 92-day rolling historical window, deploy the cron job `deploy/cron.example` to run `aircue data update` daily to expand the permanent local dataset archive without gaps.

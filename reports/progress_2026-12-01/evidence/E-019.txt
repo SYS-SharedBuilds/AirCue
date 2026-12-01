@@ -1,0 +1,12 @@
+EVIDENCE_ID: E-019
+COMMAND: google-chrome --headless=new --screenshot (390x844 mobile & 1280x800 workbench)
+UTC_TIMESTAMP: 2026-12-01T05:28:29Z
+IST_TIMESTAMP: 2026-12-01T10:58:29+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+46469 bytes written to file reports/progress_2026-12-01/figures/ui_mobile_setup.png
+132344 bytes written to file reports/progress_2026-12-01/figures/ui_desktop_workbench.png
+-rw-rw-r-- 1 yusuf yusuf 132344 Dec  1 10:58 reports/progress_2026-12-01/figures/ui_desktop_workbench.png
+-rw-rw-r-- 1 yusuf yusuf  46469 Dec  1 10:58 reports/progress_2026-12-01/figures/ui_mobile_setup.png

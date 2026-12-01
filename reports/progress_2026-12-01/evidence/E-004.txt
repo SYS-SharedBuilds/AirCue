@@ -1,0 +1,104 @@
+EVIDENCE_ID: E-004
+COMMAND: .venv/bin/pytest -v
+UTC_TIMESTAMP: 2026-12-01T05:26:33Z
+IST_TIMESTAMP: 2026-12-01T10:56:33+0530
+GIT_COMMIT: dea6ef8b80223cf60cef8b07cfee4eb04171e310
+GIT_DIRTY_PATHS: 547
+EXIT_CODE: 0
+--------------------------------------------------------------------------------
+/home/yusuf/Desktop/AirCue/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/yusuf/Desktop/AirCue
+configfile: pyproject.toml
+testpaths: tests
+plugins: respx-0.23.1, hypothesis-6.170.15, cov-7.1.0, asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 38 items
+
+tests/test_agent.py ....                                                 [ 10%]
+tests/test_aqi.py ....                                                   [ 21%]
+tests/test_benchmark_v2.py .                                             [ 23%]
+tests/test_data_integrity.py ...                                         [ 31%]
+tests/test_engine.py ......                                              [ 47%]
+tests/test_heat_scenario.py ......                                       [ 63%]
+tests/test_integration.py ..                                             [ 68%]
+tests/test_voice_setup.py .........                                      [ 92%]
+tests/test_voicestudio_audio.py ...                                      [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /home/yusuf/Desktop/AirCue/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_integration.py::test_full_offline_pipeline
+  /home/yusuf/Desktop/AirCue/src/aircue/transport/mqtt.py:25: DeprecationWarning: Callback API version 1 is deprecated, update to latest version
+    self.client = mqtt.Client(client_id=client_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                              Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------
+src/aircue/__init__.py                                1      0   100%
+src/aircue/agent/__init__.py                          6      0   100%
+src/aircue/agent/bank.py                            104      3    97%   207, 221-222
+src/aircue/agent/generator.py                        94     14    85%   160-168, 192, 216, 232-260
+src/aircue/agent/templates.py                        73      0   100%
+src/aircue/agent/validate.py                         54      1    98%   87
+src/aircue/audio/clips.py                           109     77    29%   29, 52, 68-100, 115-248
+src/aircue/audio/player.py                           51     34    33%   22, 29-31, 35-65, 69-74
+src/aircue/audio/postprocess.py                     108     11    90%   34, 41-45, 50, 66, 75, 131-132
+src/aircue/audio/tts.py                              85     47    45%   45-52, 64-90, 111-119, 121-124, 128, 133-135
+src/aircue/audio/voicestudio.py                     141     27    81%   68, 89-93, 164, 190-191, 194, 226-227, 230, 252-253, 256, 274-275, 278, 291-292, 296-300, 310-311, 314
+src/aircue/benchmark/metrics.py                     103     13    87%   31, 78, 80, 93, 126, 187, 196-206, 211
+src/aircue/benchmark/mock.py                         55      7    87%   48-49, 87-88, 120-123
+src/aircue/benchmark/quota.py                        40      5    88%   28-29, 35-36, 53
+src/aircue/benchmark/rating_sheets.py                32      1    97%   19
+src/aircue/benchmark/report.py                       50      0   100%
+src/aircue/benchmark/runner.py                       84     22    74%   56-63, 112-132
+src/aircue/benchmark/scenarios.py                   106      9    92%   78, 89, 91, 93, 95, 145, 147, 149, 178
+src/aircue/benchmark/tasks.py                        87      4    95%   34, 74, 129, 214
+src/aircue/cli.py                                   444    444     0%   2-760
+src/aircue/config.py                                120      7    94%   152, 155, 165-169
+src/aircue/control/controls.py                       28     11    61%   18-19, 23, 27-29, 39, 41, 43-46
+src/aircue/control/leds.py                           10      0   100%
+src/aircue/control/schedule.py                       38      9    76%   27, 38, 50, 56-61
+src/aircue/control/service.py                        81      8    90%   54, 137, 147, 188, 240-244
+src/aircue/data/providers/open_meteo.py              45      8    82%   39-55, 72
+src/aircue/data/providers/open_meteo_weather.py     126     40    68%   56, 77, 91-95, 107-168, 179, 202-209, 238
+src/aircue/data/store.py                             55      5    91%   25, 33, 49, 103, 113
+src/aircue/llm/base.py                               16      0   100%
+src/aircue/llm/cache.py                              35      7    80%   21-25, 31-32
+src/aircue/llm/openai_compat.py                      35     26    26%   23-26, 35-80
+src/aircue/llm/openrouter.py                         55     41    25%   16-26, 41-46, 60-64, 81-129
+src/aircue/llm/parsing.py                            29      3    90%   18, 39-40
+src/aircue/llm/prompts.py                            15      1    93%   56
+src/aircue/llm/validators.py                         61     16    74%   62, 83, 90, 96, 111-123
+src/aircue/messages/builder.py                       31      2    94%   25, 45
+src/aircue/messages/templates.py                     11      0   100%
+src/aircue/replay/replay.py                          22      0   100%
+src/aircue/setup/__init__.py                          2      0   100%
+src/aircue/setup/state.py                           125     14    89%   39, 48, 52-53, 118, 127, 131, 136, 152-153, 168, 174-176
+src/aircue/setup/web_api.py                         169     69    59%   85, 90-91, 93, 116-117, 129-132, 143, 148, 174-212, 219-223, 231-240, 247-248, 255-259, 266-267, 272-275, 279-280, 299-307
+src/aircue/transport/mqtt.py                         49     24    51%   32, 35-40, 43, 46-50, 53-56, 62-63, 66-70
+src/aircue/transport/sources.py                      77     27    65%   43, 47, 71-74, 92, 96, 103-107, 110-132, 135
+src/aircue/trigger/advice.py                         91      2    98%   62-63
+src/aircue/trigger/aqi.py                            56      6    89%   57, 66, 71-75
+src/aircue/trigger/engine.py                         70      0   100%
+src/aircue/trigger/heat.py                          149     16    89%   50, 71-72, 74-75, 89, 94-96, 106, 117, 130, 141, 193, 208-209
+src/aircue/trigger/humidity.py                       11      9    18%   24-35
+src/aircue/trigger/levels.py                         23      1    96%   36
+src/aircue/trigger/scenario.py                       84      4    95%   167, 182-184
+src/aircue/voice/__init__.py                          5      0   100%
+src/aircue/voice/consent.py                          63      2    97%   85, 135
+src/aircue/voice/intelligibility.py                  30      1    97%   26
+src/aircue/voice/quality.py                         109     32    71%   61-89, 113, 128, 156, 164, 168, 188
+src/aircue/voice/registry.py                        175     12    93%   105, 121-125, 161, 189, 248, 291, 317, 329
+-------------------------------------------------------------------------------
+TOTAL                                              3928   1122    71%
+======================= 38 passed, 2 warnings in 32.11s ========================
