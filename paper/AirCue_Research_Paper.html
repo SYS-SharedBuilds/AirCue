@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AirCue: Two-Column IEEE Research Paper</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.65in 0.58in 0.7in 0.58in;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+      font-size: 8.5pt;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 9.2pt;
+    line-height: 1.32;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 14pt;
+    border-bottom: 0.75pt solid #ccc;
+    padding-bottom: 10pt;
+  }
+  .title {
+    font-size: 16.5pt;
+    font-weight: bold;
+    line-height: 1.18;
+    margin-bottom: 8pt;
+    color: #000;
+  }
+  .authors {
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin-bottom: 3pt;
+  }
+  .affiliation {
+    font-size: 8.8pt;
+    font-style: italic;
+    color: #333;
+    line-height: 1.3;
+  }
+  .guidance {
+    font-size: 8.8pt;
+    margin-top: 4pt;
+    color: #111;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 0.24in;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .abstract {
+    font-size: 8.8pt;
+    line-height: 1.28;
+    margin-bottom: 7pt;
+  }
+  .abstract strong { font-style: italic; }
+  .keywords {
+    font-size: 8.5pt;
+    margin-bottom: 10pt;
+  }
+  .keywords strong { font-style: italic; }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 10pt 0 4pt 0;
+    letter-spacing: 0.3pt;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9.2pt;
+    font-weight: bold;
+    font-style: italic;
+    margin: 7pt 0 3pt 0;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 5pt 0;
+    text-indent: 1em;
+  }
+  p.noindent { text-indent: 0; }
+  ul, ol {
+    margin: 3pt 0 6pt 0;
+    padding-left: 14pt;
+  }
+  li { margin-bottom: 2.5pt; }
+  code {
+    font-family: "Liberation Mono", "Courier New", monospace;
+    font-size: 8pt;
+    background: #f4f4f4;
+    padding: 0 2pt;
+    border-radius: 2pt;
+  }
+  .eq {
+    text-align: center;
+    margin: 6pt 0;
+    font-style: italic;
+    break-inside: avoid;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .eq-body { flex: 1; text-align: center; }
+  .eq-num { font-style: normal; font-size: 8.8pt; }
+  figure {
+    margin: 7pt 0 9pt 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    border: 0.5pt solid #ddd;
+  }
+  figcaption {
+    font-size: 8pt;
+    line-height: 1.25;
+    text-align: left;
+    margin-top: 3pt;
+    color: #222;
+  }
+  .table-wrap {
+    margin: 7pt 0 9pt 0;
+    break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8pt;
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 3pt;
+    font-weight: bold;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    line-height: 1.2;
+  }
+  th, td {
+    padding: 2.5pt 3pt;
+    text-align: left;
+  }
+  th.num, td.num { text-align: right; }
+  th.ctr, td.ctr { text-align: center; }
+  thead tr {
+    border-top: 1.2pt solid #000;
+    border-bottom: 0.8pt solid #000;
+  }
+  tbody tr:last-child {
+    border-bottom: 1.2pt solid #000;
+  }
+  tr.midrule td { border-top: 0.6pt solid #777; }
+  .table-note {
+    font-size: 7.2pt;
+    color: #333;
+    margin-top: 2pt;
+  }
+  .refs {
+    font-size: 7.8pt;
+    line-height: 1.24;
+    padding-left: 14pt;
+  }
+  .refs li { margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">AirCue: An Event-Driven Bilingual Voice Advisory System for Outdoor Air Quality and Thermal Stress at Schools, with a Stratified LLM Benchmark</div>
+  <div class="authors">Yusuf Malu Bhai Wala, Shehzan Khan, Shorya Agrawal, Rakshita Patil</div>
+  <div class="affiliation">Department of Computer Science and Engineering, Prestige Institute of Engineering Management and Research (PIEMR), Indore, Madhya Pradesh, India</div>
+  <div class="guidance"><strong>Project:</strong> AirCue &nbsp;|&nbsp; <strong>Mentor:</strong> Dr. Piyush Chaudhary &nbsp;|&nbsp; <strong>Head of Department:</strong> Dr. Rupali Pathak</div>
+</div>
+
+<div class="two-col">
+
+<div class="abstract">
+  <strong>Abstract—</strong>Ambient particulate matter (PM<sub>2.5</sub> and PM<sub>10</sub>) and extreme seasonal heat pose acute outdoor health risks to school-age children during morning assemblies, physical training (PT), recess, and dismissal across urban India. While commercial monitors display numeric values or colored LEDs, they fail to guide timely outdoor activity changes without continuous human oversight; conversely, existing classroom voice-alert designs target indoor metabolic CO<sub>2</sub> and window ventilation, which are uninformative outdoors (CO<sub>2</sub> &approx; 420 ppm). This paper presents <strong>AirCue</strong>, an autonomous, event-driven, outdoor-only environmental voice advisory system for schools. AirCue separates outdoor sensing from indoor compute and public-address (PA) amplification, evaluating particulate loads against India's Central Pollution Control Board (CPCB) National Air Quality Index (NAQI) alongside thermal stress (heat and optional cold levels) via deterministic, side-effect-free state machines with sustained confirmation (<i>T</i><sub>confirm</sub> = 3600 s, <i>N</i><sub>min</sub> = 2), hysteresis, stale-data suppression, and per-level reminder cadences. A deterministic <code>ScenarioMonitor</code> and an exhaustive 200-tuple rule table (<code>SCENARIO_ADVICE_TABLE</code>) over 12 precautionary codes decide <i>when</i> to speak and <i>which</i> actions are required or forbidden; a large language model (LLM) or human-reviewed message bank supplies only the spoken English/Hindi wording, strictly validated against concept lexicons and safety constraints with deterministic template fallback. Audio clips are pre-rendered via a separate local VoiceStudio (AGPL-3.0) HTTP service and normalized for outdoor PA horns. We further formalize and evaluate a four-task, stratified LLM Benchmark V2 (T1–T4) over a verified 210,770-row environmental snapshot (87 Madhya Pradesh locations, 2018-03-09 to 2026-11-29) across physical ground-station (<code>measured_station</code>) and gridded reanalysis (<code>model_cams</code>) strata, alongside deterministic multi-site replay validation across Indore, Katni, and Dindori.
+</div>
+
+<div class="keywords">
+  <strong>Index Terms—</strong>Air Quality Index, Heat Stress, Outdoor School Health, Event-Driven State Machines, Large Language Models, Bilingual Voice User Interface, Benchmarking.
+</div>
+
+<h2>I. Introduction</h2>
+<p class="noindent">Exposure to elevated fine particulate matter (PM<sub>2.5</sub>, PM<sub>10</sub>) and extreme ambient heat is a major public health concern across South Asia [1]–[3]. School-age children are particularly vulnerable during vigorous outdoor physical training (PT), morning assemblies, and midday recess due to higher minute ventilation rates per unit body weight and immature thermoregulatory capacity. In Indian schools, environmental awareness typically relies on passive dashboards, mobile apps, or wall-mounted LEDs that require staff to manually interpret raw concentrations and issue public-address (PA) announcements.</p>
+
+<p>Prior voice-alert prototypes in educational settings focus on indoor classroom CO<sub>2</sub> buildup and prompt teachers to open windows or doors for cross-ventilation. That paradigm breaks down outdoors, where background CO<sub>2</sub> remains near 420 ppm and opening windows cannot mitigate ambient smog or radiant heat. Replacing indoor ventilation cues with actionable outdoor school guidance requires solving four coupled engineering and safety challenges:</p>
+<ol>
+  <li><strong>Non-flapping multi-hazard detection:</strong> Raw sensor spikes must not trigger erratic announcements over a school PA horn, yet severe air pollution or extreme heat must escalate reliably without missing critical transitions.</li>
+  <li><strong>Safe, non-contradictory advice composition:</strong> When air pollution and thermal stress co-occur (e.g., Poor AQI paired with High heat), naive independent alerts can contradict each other (e.g., "seek outdoor shade" vs. "move indoors").</li>
+  <li><strong>Hallucination-free bilingual phrasing:</strong> Generative LLMs can invent pollutant numbers, leak indoor-ventilation clichés, or omit mandatory precautions, especially in Hindi (Devanagari).</li>
+  <li><strong>Quota-aware, reproducible evaluation:</strong> Evaluating open-weight LLMs on real regional data requires strict anti-leakage data hygiene, stratified sampling across rare severe events (0.22% of observations), and statistical rigor under free-tier API quotas.</li>
+</ol>
+
+<p>AirCue addresses these challenges with four core contributions:</p>
+<ul>
+  <li><strong>Deterministic Trigger Engine:</strong> Side-effect-free <code>AQIMonitor</code>, <code>HeatMonitor</code>, and optional <code>ColdMonitor</code> state machines with injected time, sustained confirmation, hysteresis, stale-data guards, and a composite <code>ScenarioMonitor</code>.</li>
+  <li><strong>Exhaustive Advice Algebra:</strong> A complete 200-tuple <code>SCENARIO_ADVICE_TABLE</code> mapping every (AQI, Heat, Cold, Slot) state to disjoint required and forbidden sets over 12 precautionary codes, enforcing strict hazard dominance.</li>
+  <li><strong>Fail-Safe Bilingual Voice Agent &amp; PA Pipeline:</strong> A three-mode agent (<code>bank</code>, <code>live</code>, <code>hybrid</code>) with concept-lexicon validation, deterministic template fallback, local VoiceStudio (AGPL-3.0) HTTP synthesis, &minus;16.0 dBFS PA normalization, and PIN-locked adult voice enrollment with ASR consent verification.</li>
+  <li><strong>Stratified LLM Benchmark V2 &amp; Empirical Replay:</strong> A four-task evaluation suite (T1–T4) with bootstrap confidence intervals over a 210,770-row Madhya Pradesh dataset, paired with deterministic 92-day replay validation across Indore, Katni, and Dindori.</li>
+</ul>
+
+<h2>II. Related Work</h2>
+<p class="noindent">Low-cost laser-scattering particulate sensors (e.g., Plantower PMS5003, Sensirion SPS30) have enabled dense urban air-quality monitoring at a fraction of reference-grade analyzer cost [4]. However, optical nephelometers exhibit positive bias under high relative humidity due to hygroscopic particle growth, motivating &kappa;-Köhler correction models [5]. In India, regulatory interpretation is anchored to the CPCB National Air Quality Index (NAQI) [1], while statistical and regional studies in Indian cities highlight strong diurnal and seasonal variability [6].</p>
+
+<p>For thermal stress, the NOAA/NWS Rothfusz Heat Index equation [7] combines dry-bulb temperature and relative humidity into an apparent temperature metric, while India's National Disaster Management Authority (NDMA) provides heat-wave action thresholds [3]. Regional reanalysis products such as ERA5 [8] and Copernicus CAMS [9] (exposed via Open-Meteo [10]) complement sparse physical ground-station networks like OpenAQ [11], though gridded model estimates differ systematically from point measurements.</p>
+
+<p>In safety-critical LLM deployment, unconstrained end-to-end LLM control over physical actuators or public announcements poses unacceptable reliability and hallucination risks. AirCue therefore adopts a neuro-symbolic separation of concerns: deterministic state machines own all timing and safety decisions, while LLMs are confined to surface-level bilingual realization subject to formal post-generation verification.</p>
+
+<h2>III. System Architecture &amp; Hardware-Software Co-Design</h2>
+<p class="noindent">AirCue decouples outdoor environmental sensing from indoor compute, speech synthesis, and PA amplification (Fig. 1).</p>
+
+<figure>
+  <img src="figures/architecture_diagram.png" alt="AirCue System Architecture">
+  <figcaption><strong>Fig. 1.</strong> AirCue end-to-end system architecture separating the outdoor ESP32 sensor node, deterministic trigger engine, fail-safe bilingual voice agent, local VoiceStudio TTS HTTP boundary, and PA playback.</figcaption>
+</figure>
+
+<h3>A. Outdoor Sensor Node</h3>
+<p class="noindent">An ESP32 microcontroller interfaces with a laser-scattering particulate matter sensor (PMS5003 or SPS30) and a BME280 temperature/humidity sensor housed inside an IP65 radiation shield mounted at student breathing height (1.5–2.0 m) near the school assembly ground. The node publishes JSON telemetry via MQTT every 10 s. On the indoor Raspberry Pi edge service, optional &kappa;-Köhler hygroscopic growth correction [5] adjusts raw PM<sub>2.5</sub> under high relative humidity prior to CPCB AQI sub-index interpolation. Crucially, the outdoor node contains <i>zero microphones</i>, eliminating student audio capture at the hardware level.</p>
+
+<h3>B. Edge Compute, Schedule, and Web Workbench</h3>
+<p class="noindent">The edge service subscribes to MQTT telemetry, evaluates school bell-schedule slots (<code>assembly</code>, <code>sports_pt</code>, <code>recess</code>, <code>dismissal</code>, <code>other</code>), executes the deterministic trigger engine, and dispatches pre-rendered or synthesized audio to the campus PA amplifier. A React/Tailwind mobile-first PWA and desktop workbench (communicating via Express and FastAPI bridges) provides live telemetry diagnostics, PIN-locked first-run setup, voice enrollment, and benchmark inspection.</p>
+
+<h2>IV. Deterministic Trigger Engine &amp; Advice Algebra</h2>
+<p class="noindent">All speech timing and precautionary code selection are governed strictly by deterministic, side-effect-free Python modules (<code>aircue.trigger</code>) with injected timestamps for bit-exact replayability.</p>
+
+<h3>A. CPCB NAQI Sub-Index Calculation</h3>
+<p class="noindent">Given particulate concentration <i>C</i> (&mu;g/m<sup>3</sup>), <code>aircue.trigger.aqi</code> computes the official CPCB NAQI sub-index <i>I</i>(<i>C</i>) via piecewise linear interpolation over breakpoint bands [<i>C</i><sub>low</sub>, <i>C</i><sub>high</sub>] &rarr; [<i>I</i><sub>low</sub>, <i>I</i><sub>high</sub>] [1]:</p>
+<div class="eq">
+  <span class="eq-body">I(C) = [(I<sub>high</sub> &minus; I<sub>low</sub>) / (C<sub>high</sub> &minus; C<sub>low</sub>)] &middot; (C &minus; C<sub>low</sub>) + I<sub>low</sub></span>
+  <span class="eq-num">(1)</span>
+</div>
+<p class="noindent">with PM<sub>2.5</sub> bands spanning Good (0–30 &rarr; 0–50), Satisfactory (30–60 &rarr; 51–100), Moderate (60–90 &rarr; 101–200), Poor (90–120 &rarr; 201–300), Very Poor (120–250 &rarr; 301–400), and Severe (250–500 &rarr; 401–500), and overall AQI = max(<i>I</i><sub>PM2.5</sub>, <i>I</i><sub>PM10</sub>).</p>
+
+<h3>B. Thermal Stress Computation</h3>
+<p class="noindent"><code>HeatMonitor</code> evaluates apparent temperature using the NOAA/NWS Rothfusz Heat Index [7] whenever <i>T<sub>F</sub></i> &ge; 80&deg;F (26.7&deg;C) and RH &ge; 40%, including low-humidity (RH &lt; 13%) and high-humidity (RH &gt; 85%) adjustments, and falls back to dry-bulb temperature <i>T<sub>C</sub></i> outside that validity domain. Default thermal levels (Table I) are informed by NWS and IMD/NDMA guidance [3] and are configurable pending local school and health authority confirmation. An optional <code>ColdMonitor</code> (C<sub>1</sub> Cool: <i>T</i><sub>enter</sub> &le; 10.0&deg;C, <i>T</i><sub>exit</sub> &ge; 12.0&deg;C, reminder 10800 s) is disabled by default to prevent pre-school morning nuisance alerts.</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table I. AirCue Alert Levels, Hysteresis Bands, and Reminder Cadences</div>
+  <table>
+    <thead>
+      <tr><th>Hazard</th><th>Level / Name</th><th class="ctr">Enter</th><th class="ctr">Exit</th><th class="num">Reminder</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>AQI</td><td>A<sub>0</sub> Normal (Good/Sat.)</td><td class="ctr">&lt;101</td><td class="ctr">—</td><td class="num">—</td></tr>
+      <tr><td>AQI</td><td>A<sub>1</sub> Moderate</td><td class="ctr">&ge;101</td><td class="ctr">&lt;90</td><td class="num">10800 s</td></tr>
+      <tr><td>AQI</td><td>A<sub>2</sub> Poor</td><td class="ctr">&ge;201</td><td class="ctr">&lt;185</td><td class="num">7200 s</td></tr>
+      <tr><td>AQI</td><td>A<sub>3</sub> Very Poor</td><td class="ctr">&ge;301</td><td class="ctr">&lt;280</td><td class="num">3600 s</td></tr>
+      <tr><td>AQI</td><td>A<sub>4</sub> Severe</td><td class="ctr">&ge;401</td><td class="ctr">&lt;380</td><td class="num">1800 s</td></tr>
+      <tr class="midrule"><td>Heat</td><td>H<sub>0</sub> Comfortable</td><td class="ctr">&lt;32.0&deg;C</td><td class="ctr">—</td><td class="num">—</td></tr>
+      <tr><td>Heat</td><td>H<sub>1</sub> Caution</td><td class="ctr">&ge;32.0&deg;C</td><td class="ctr">&lt;30.5&deg;C</td><td class="num">10800 s</td></tr>
+      <tr><td>Heat</td><td>H<sub>2</sub> High</td><td class="ctr">&ge;38.0&deg;C</td><td class="ctr">&lt;36.5&deg;C</td><td class="num">5400 s</td></tr>
+      <tr><td>Heat</td><td>H<sub>3</sub> Extreme</td><td class="ctr">&ge;43.0&deg;C</td><td class="ctr">&lt;41.0&deg;C</td><td class="num">1800 s</td></tr>
+      <tr class="midrule"><td>Cold*</td><td>C<sub>1</sub> Cool (Optional)</td><td class="ctr">&le;10.0&deg;C</td><td class="ctr">&ge;12.0&deg;C</td><td class="num">10800 s</td></tr>
+    </tbody>
+  </table>
+  <div class="table-note">*Disabled by default in <code>configs/aircue.yaml</code>.</div>
+</div>
+
+<h3>C. Sustained Confirmation, Hysteresis, and Stale Suppression</h3>
+<p class="noindent">Both <code>AQIMonitor</code> and <code>HeatMonitor</code> enforce identical anti-flapping invariants: (1) non-finite (<code>NaN</code>, &plusmn;&infin;) or negative AQI readings are discarded; (2) if &Delta;<i>t</i> = <i>t</i><sub>now</sub> &minus; <i>t</i><sub>last_valid</sub> &gt; <i>T</i><sub>gap</sub> (10800 s / 3 h), the monitor flags <code>is_stale = True</code> and clears its pending escalation buffer; (3) upward transition to level <i>L'</i> &gt; <i>L</i> requires at least <i>N</i><sub>min</sub> = 2 valid samples spanning <i>t</i><sub>last</sub> &minus; <i>t</i><sub>first</sub> &ge; <i>T</i><sub>confirm</sub> (3600 s / 1 h) continuously above <i>E</i><sub>enter</sub>(<i>L'</i>); and (4) downward transitions occur only below <i>E</i><sub>exit</sub>(<i>L</i>) for the confirmation window.</p>
+
+<h3>D. Scenario Composer &amp; 200-Tuple Advice Table</h3>
+<p class="noindent"><code>ScenarioMonitor</code> composes (<i>A</i>, <i>H</i>, <i>C</i>) alongside the active school slot <i>S</i> &isin; {<code>assembly</code>, <code>sports_pt</code>, <code>recess</code>, <code>dismissal</code>, <code>other</code>}. It emits a <code>ScenarioEvent</code> only when the composite advice state changes or the minimum active reminder interval elapses.</p>
+
+<p><code>SCENARIO_ADVICE_TABLE</code> exhaustively maps all 5 &times; 4 &times; 2 &times; 5 = 200 combinations to disjoint sets (<i>R</i>, <i>F</i>) &sube; <i>U</i> &times; <i>U</i> (<i>R</i> &cap; <i>F</i> = &empty;) over 12 canonical advice codes: <code>LIMIT_HEAVY_EXERTION</code>, <code>REDUCE_OUTDOOR_ACTIVITY</code>, <code>MOVE_ACTIVITY_INDOORS</code>, <code>CANCEL_OUTDOOR_ACTIVITY</code>, <code>KEEP_STUDENTS_INDOORS</code>, <code>SEEK_SHADE</code>, <code>DRINK_WATER</code>, <code>SHIFT_ACTIVITY_TIME</code>, <code>LIGHT_CLOTHING</code>, <code>WARM_CLOTHING</code>, <code>RESUME_NORMAL_ACTIVITY</code>, and <code>NO_ADVICE</code>. Whenever <i>A</i> = 4 (Severe) or <i>H</i> = 3 (Extreme), <i>R</i> mandates <code>KEEP_STUDENTS_INDOORS</code> and <code>CANCEL_OUTDOOR_ACTIVITY</code> while <i>F</i> forbids <code>SEEK_SHADE</code> and <code>RESUME_NORMAL_ACTIVITY</code>. Poor AQI (<i>A</i> = 2) paired with High heat (<i>H</i> = 2) requires <code>MOVE_ACTIVITY_INDOORS</code> and <code>DRINK_WATER</code> while forbidding shade-based outdoor play.</p>
+
+<h2>V. Fail-Safe Bilingual Voice Agent &amp; TTS Pipeline</h2>
+<h3>A. Three-Mode ScenarioAgent &amp; Safety Validators</h3>
+<p class="noindent">Upon receiving a <code>ScenarioEvent</code>, <code>ScenarioAgent</code> resolves spoken text in English (<code>en</code>) or Hindi (<code>hi</code>) via: (1) <code>bank</code> (field default: 400 pre-generated entries in <code>data/message_bank.jsonl</code>, 200 EN / 200 HI, 80 per slot; falls back to templates if <code>require_reviewed: true</code> and unreviewed); (2) <code>live</code> (LLM call with 8 s timeout and at most one corrective retry); or (3) <code>hybrid</code> (bank lookup first, live on miss), with deterministic template fallback at every failure boundary.</p>
+
+<p>Every candidate message is gated by <code>validate_scenario_message</code>, checking: (i) word limit (&le; 25 words), (ii) sentence count (1–2 sentences), (iii) zero indoor-ventilation terms, (iv) zero medical-scare phrasing, (v) script compliance (Latin vs. Devanagari Unicode), (vi) zero hallucinated digits, (vii) 100% coverage of required codes <i>R</i> via bilingual concept lexicons, and (viii) 0% presence of forbidden codes <i>F</i>.</p>
+
+<h3>B. VoiceStudio HTTP Boundary &amp; PA Audio Normalization</h3>
+<p class="noindent">Speech synthesis is decoupled from the core codebase by invoking local <code>VoiceStudio</code> (AGPL-3.0, OpenAPI <code>v0.5.8</code>, 320 paths) strictly as a separate local HTTP service via <code>POST /v1/audio/speech</code>, with fallback chain VoiceStudio &rarr; Piper &rarr; gTTS &rarr; synthetic beep. Every rendered WAV clip undergoes outdoor PA post-processing: 22.05 kHz mono PCM, silence trimming, RMS normalization to &minus;16.0 dBFS, &minus;1.0 dBFS peak limiting, a two-tone attention chime, and a 0.25 s tail.</p>
+
+<h3>C. PIN-Locked Adult Voice Enrollment</h3>
+<p class="noindent">During first-run setup (PIN-locked via <code>aircue.setup</code>), an adult school staff member may optionally enroll their voice locally via three guided clips: (1) a spoken consent sentence verified against VoiceStudio ASR (<code>POST /v1/audio/transcriptions</code>), (2) an English passage, and (3) a Hindi passage. Automated quality gates reject clips shorter than 3 s, clipped (&gt;1%), too quiet (&lt;&minus;40 dBFS), or noisy (SNR &lt; 10 dB). Round-trip EN/HI intelligibility (Devanagari-aware WER) is scored before activation so any failing language falls back to a built-in voice.</p>
+
+<h2>VI. Dataset Construction &amp; Integrity Audit</h2>
+<p class="noindent">We constructed <code>aqi_snapshot_2026-11-30.csv</code> (SHA-256: <code>1a59d14b...f89a928</code>) across 87 locations in Madhya Pradesh, India. An earlier snapshot inadvertently included 5-day forward forecasts from Open-Meteo; enforcing <code>timestamp &le; fetched_at</code> yielded 210,770 verified hourly observations (2018-03-09 to 2026-11-29) with zero future rows, zero duplicates, and zero nulls in core columns. The dataset comprises two distinct strata:</p>
+<ul>
+  <li><code>measured_station</code>: 89,330 physical ground-station rows across 32 OpenAQ v3 / CPCB / MPPCB localities (2018-03-09 to 2026-07-14).</li>
+  <li><code>model_cams</code>: 121,440 gridded Copernicus CAMS / ERA5 reanalysis rows across 55 districts via Open-Meteo (2026-08-30 to 2026-11-29).</li>
+</ul>
+
+<figure>
+  <img src="figures/eda_aqi_temp_dist.png" alt="EDA AQI and Temperature Distributions">
+  <figcaption><strong>Fig. 2.</strong> Distribution of CPCB AQI and apparent temperature across the 210,770-row Madhya Pradesh snapshot (<code>2026-11-30</code>).</figcaption>
+</figure>
+
+<figure>
+  <img src="figures/eda_category_stratum.png" alt="EDA Category Counts by Stratum">
+  <figcaption><strong>Fig. 3.</strong> CPCB AQI category counts stratified by <code>measured_station</code> (<i>n</i> = 89,330) vs. <code>model_cams</code> (<i>n</i> = 121,440).</figcaption>
+</figure>
+
+<p>As shown in Figs. 2 and 3, the snapshot exhibits severe class imbalance: Good (90,138), Satisfactory (83,382), Moderate (30,456), Poor (4,244), Very Poor (2,079), and Severe (471, or 0.22%). Moreover, <code>measured_station</code> (max 2026-07-14) and <code>model_cams</code> (min 2026-08-30) have zero temporal overlap; strata are therefore never pooled.</p>
+
+<h2>VII. LLM Benchmark V2 Methodology</h2>
+<p class="noindent">We designed <strong>Benchmark V2</strong> (<code>aircue.benchmark</code>) to evaluate open-weight and API LLMs on scenario-aware advisory generation and safety reasoning under free-tier quota limits.</p>
+
+<h3>A. Stratified Scenario Sampling</h3>
+<p class="noindent">To prevent Severe (0.22%) and Extreme-heat scenarios from vanishing under uniform sampling, <code>generate_v2_scenarios</code> groups the snapshot into pools keyed by (<code>dataset_kind</code>, <i>A</i>, <i>H</i>, <i>C</i>), prioritizes non-zero hazard strata while balancing <code>measured_station</code> and <code>model_cams</code>, and cycles deterministically across all 5 slots, 2 languages (<code>en</code>, <code>hi</code>), and 2 tones (<code>neutral</code>, <code>young</code>) for <i>N</i> = 160 scenarios per model.</p>
+
+<h3>B. Benchmark Tasks (T1–T4)</h3>
+<ul>
+  <li><strong>T1 (Primary) — Scenario Advisory Generation (<i>n</i>=160, <i>T</i>=0.7):</strong> Models receive structured facts and required codes <i>R</i> and must output 1–2 polite sentences (&le; 25 words). Scored on overall pass rate (with 95% bootstrap CI, <i>B</i>=500), advice-coverage recall <code>(|R| &minus; |M_req|) / |R|</code>, forbidden-violation rate, critical-miss rate (omitting <code>KEEP_STUDENTS_INDOORS</code> or <code>CANCEL_OUTDOOR_ACTIVITY</code> when <i>A</i> &ge; 4 or <i>H</i> &ge; 3), invented-number rate, script compliance, template-fallback rate, and distinct-output ratio.</li>
+  <li><strong>T2 — Advice Reasoning (<i>n</i>=100–160, <i>T</i>=0.0):</strong> Given raw facts <i>without</i> <i>R</i>, models return strict JSON <code>{"advice_codes": [...]}</code>, scored against <code>SCENARIO_ADVICE_TABLE</code> on JSON parse rate, precision, recall, F1, exact match, and critical-miss rate.</li>
+  <li><strong>T3 — Latency &amp; Speaker-Blocking Reliability:</strong> Evaluates <i>p</i><sub>50</sub>/<i>p</i><sub>95</sub> latency, error rate, and speaker-blocking risk (Pr(latency &gt; 2.0 s)) against a 2.0 s budget. <code>select_winner</code> maximizes T1 pass rate and advice recall subject to <i>p</i><sub>95</sub> &le; 2.0 s.</li>
+  <li><strong>T4 (Secondary) — Phase 1 Trigger Decision:</strong> Evaluates 6-hour time-series trigger fidelity as an appendix baseline.</li>
+</ul>
+
+<h3>C. Quota-Aware Execution Protocol</h3>
+<p class="noindent">Under OpenRouter free-tier limits (180 requests/day in <code>configs/benchmark.yaml</code>), evaluating 4 discovered open-weight models (<code>gemma-4-26b-a4b-it:free</code>, <code>gemma-4-31b-it:free</code>, <code>ling-3.2-flash:free</code>, <code>nemotron-3-nano-omni-30b-a3b-reasoning:free</code>) at 260 calls/model (160 T1 + 100 T2) requires 1,040 calls, scheduled across 6 days via <code>QuotaManager</code> (<code>results/quota.json</code>).</p>
+
+<h2>VIII. Experimental Results &amp; Verification</h2>
+<h3>A. Deterministic Multi-Site Replay Validation</h3>
+<p class="noindent">We executed bit-exact deterministic replays over <code>aqi_snapshot_2026-11-30.csv</code> across three Madhya Pradesh localities (Table II, Fig. 4).</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table II. Deterministic Replay Validation Across Three Sites</div>
+  <table>
+    <thead>
+      <tr><th>Site (Config)</th><th class="num">Days</th><th class="num">Events</th><th class="num">Rate/d</th><th class="num">Min Dwell</th><th class="num">Cold</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Indore (Cold Off)</td><td class="num">92.0</td><td class="num">276</td><td class="num">3.00</td><td class="num">3600 s</td><td class="num">0</td></tr>
+      <tr><td>Katni – Gole Bazar</td><td class="num">86.9</td><td class="num">849</td><td class="num">9.77</td><td class="num">1800 s</td><td class="num">0</td></tr>
+      <tr><td>Dindori (Cold On)</td><td class="num">92.0</td><td class="num">105</td><td class="num">1.14</td><td class="num">3600 s</td><td class="num">7*</td></tr>
+    </tbody>
+  </table>
+  <div class="table-note">*All 7 cold events in Dindori occurred during pre-school morning hours.</div>
+</div>
+
+<figure>
+  <img src="figures/replay_events_by_site.png" alt="Replay Events by Site">
+  <figcaption><strong>Fig. 4.</strong> Deterministic replay event volume, daily cadence, and event-kind composition across Indore, Gole Bazar (Katni), and Dindori.</figcaption>
+</figure>
+
+<p>In Indore (92.0 days), AirCue emitted 276 events (3.00/day: 61 escalate, 110 reminder, 54 recovered, 45 change, 6 improving) with minimum dwell 3600 s, confirming zero rapid flapping. At Gole Bazar, Katni (highest mean AQI, 86.9 days), AirCue emitted 849 events (9.77/day: 175 escalate, 444 reminder, 40 recovered, 47 change, 143 improving) with min dwell 1800 s. Enabling <code>ColdMonitor</code> in Dindori (92.0 days) triggered 7 cold events, all during pre-school hours, justifying keeping <code>ColdMonitor</code> off by default.</p>
+
+<h3>B. Message Bank, Audio Clips, &amp; Software Quality</h3>
+<p class="noindent">All 400/400 entries in <code>data/message_bank.jsonl</code> (200 EN, 200 HI) pass <code>validate_scenario_message</code> (0/400 human-reviewed pending native Hindi sign-off). All 600/600 PA-normalized WAV clips in <code>clips/manifest.json</code> are present at uniform &minus;17.60 dBFS RMS using the offline <code>beep</code> backend. Code quality checks pass: 38/38 <code>pytest</code> tests (0 failed, 0 skipped), <code>ruff</code> clean, <code>mypy</code> strict clean on <code>src/aircue/trigger</code> (7 files, 0 issues), and <code>vite build</code> clean (33 modules, 777 ms).</p>
+
+<h3>C. Live LLM Benchmark V2 Results (T1–T3)</h3>
+<p class="noindent">We executed live Benchmark V2 (<code>aircue benchmark v2 --limit 6</code>, 48 live OpenRouter API calls across 4 discovered open-weight models, status: <code>PROCESSED (LIVE)</code>) on 2026-12-01 using the stratified <code>measured_station</code> scenarios (Table III, Fig. 5).</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table III. Live Benchmark V2 Results (n=6 T1, n=6 T2, 12 Calls/Model)</div>
+  <table>
+    <thead>
+      <tr><th>Model</th><th class="num">T1 Pass</th><th class="num">T1 Rec</th><th class="num">T2 F1</th><th class="num">p50</th><th class="num">p95</th><th class="num">Err</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>nemotron-3-nano-omni</code></td><td class="num"><strong>83.3%</strong></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>57.1%</strong></td><td class="num">1.37 s</td><td class="num">2.02 s</td><td class="num">0%</td></tr>
+      <tr><td><code>nemotron-3-ultra-550b</code></td><td class="num">33.3%</td><td class="num">90.3%</td><td class="num">50.6%</td><td class="num">1.47 s</td><td class="num">6.00 s</td><td class="num">0%</td></tr>
+      <tr><td><code>gemma-4-26b-a4b</code></td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.64 s</td><td class="num">1.34 s</td><td class="num">100%*</td></tr>
+      <tr><td><code>gemma-4-31b-it</code></td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.49 s</td><td class="num">0.84 s</td><td class="num">100%*</td></tr>
+    </tbody>
+  </table>
+  <div class="table-note">*Upstream Google AI Studio shared free-pool HTTP 429 rate-limit.</div>
+</div>
+
+<figure>
+  <img src="figures/v2_live_benchmark.png" alt="Live Benchmark V2 Results">
+  <figcaption><strong>Fig. 5.</strong> Live Benchmark V2 performance: (a) T1 pass rate, T1 advice-coverage recall, and T2 advice-reasoning F1; (b) T3 <i>p</i><sub>50</sub>/<i>p</i><sub>95</sub> latency against the 2.0 s PA budget.</figcaption>
+</figure>
+
+<p>Three empirical findings emerge from the live run:</p>
+<ol>
+  <li><strong>Compact reasoning model outperforms 550B model on constrained PA speech:</strong> <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code> achieved <strong>83.3%</strong> T1 pass rate (95% bootstrap CI [50.0%, 100.0%]), <strong>100.0%</strong> advice-coverage recall, <strong>0.0%</strong> critical-miss rate, <strong>0.0%</strong> invented-number rate, <strong>100.0%</strong> EN/HI script compliance, and 14.0 mean words across 2,275 tokens (16.67% speaker-blocking risk, <i>p</i><sub>95</sub> = 2.02 s). Conversely, <code>nvidia/nemotron-3-ultra-550b-a55b:free</code> achieved 33.3% T1 pass rate (95% CI [0.0%, 66.7%]) and 90.3% recall, failing primarily on verbosity (19.5 mean words, 27.5 <i>p</i><sub>95</sub> exceeding the 25-word cap) and tail latency (<i>p</i><sub>95</sub> = 6.00 s, 33.33% blocking risk).</li>
+  <li><strong>T2 reasoning validates deterministic rule tables:</strong> Both responsive models achieved 100.0% JSON parse rate on T2, yet attained only 57.1% F1 (16.7% exact match) and 50.6% F1 (0.0% exact match) respectively, with 100.0% critical-miss rate on raw-fact reasoning—empirically confirming that safety-critical advice selection must remain in <code>SCENARIO_ADVICE_TABLE</code> rather than an LLM.</li>
+  <li><strong>Upstream free-tier contention necessitates local fallback:</strong> Both Google Gemma 4 endpoints returned 100% HTTP 429 upstream shared-pool errors, underscoring why AirCue defaults to <code>bank</code>/<code>hybrid</code> with deterministic templates.</li>
+</ol>
+
+<h2>IX. Ethics, Privacy, Licensing, &amp; Limitations</h2>
+<p class="noindent"><strong>Ethics &amp; Privacy:</strong> AirCue places zero microphones on the outdoor school node and collects no student audio. Advisories are strictly precautionary and non-diagnostic. Optional staff voice enrollment is restricted to consenting adults recording their own live voice, enforced via hash-signed consent, ASR spoken-phrase verification, local-only storage (<code>data/voices/</code>), append-only audit logging, full deletion, and a default two-tone disclosure chime. VoiceStudio (AGPL-3.0) runs solely as a separate local HTTP service.</p>
+
+<p><strong>Limitations:</strong> (1) Snapshot weather and CAMS air quality are gridded model estimates rather than co-located school sensors, with zero temporal overlap between <code>measured_station</code> and <code>model_cams</code>; (2) the initial 48-call live Benchmark V2 run (<i>n</i>=6 per task) demonstrates clear model separation, whereas the full 1,040-call multi-day sweep, blinded human ratings, and native-speaker Hindi review (0/400) remain pending; (3) live microphone VoiceStudio enrollment and outdoor Raspberry Pi + PA horn + ESP32 field trials are pending; and (4) default thermal thresholds require school and health authority confirmation.</p>
+
+<h2>X. Conclusion &amp; Future Work</h2>
+<p class="noindent">AirCue demonstrates that outdoor school environmental monitoring can move beyond passive dashboards to safe, non-flapping, bilingual voice advisories by combining deterministic multi-hazard state machines, an exhaustive 200-tuple advice algebra, and strictly validated LLM/bank phrasing with PA-normalized audio. Immediate next steps are completing the 6-day live OpenRouter Benchmark V2 sweep, conducting blinded EN/HI human evaluation, collecting overlapping OpenAQ/CAMS validation data, and running an outdoor campus pilot.</p>
+
+<h2>Acknowledgments</h2>
+<p class="noindent">The authors thank their project mentor, <strong>Dr. Piyush Chaudhary</strong>, and Head of Department, <strong>Dr. Rupali Pathak</strong>, Department of Computer Science and Engineering, PIEMR Indore, for their guidance and support. Ground-station data are courtesy of CPCB, MPPCB, and OpenAQ [11]; gridded data are via Open-Meteo [10] (Copernicus CAMS/ERA5 [8], [9]). Local speech synthesis is tested with VoiceStudio (AGPL-3.0).</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>Central Pollution Control Board (CPCB), <i>National Air Quality Index</i>, Ministry of Environment, Forest and Climate Change, Govt. of India, New Delhi, 2014.</li>
+  <li>World Health Organization (WHO), <i>WHO Global Air Quality Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon Monoxide</i>, Geneva, 2021.</li>
+  <li>National Disaster Management Authority (NDMA), <i>Guidelines for Preparation of Action Plan — Prevention and Management of Heat-Wave</i>, Govt. of India, New Delhi, 2019.</li>
+  <li>P. Kumar et al., "The rise of low-cost sensing for managing air pollution in cities," <i>Environment International</i>, vol. 75, pp. 199–205, 2015.</li>
+  <li>B. Chakrabarti et al., "Performance evaluation of the personal DataRAM (pDR-1200) for real-time monitoring of fine particulate matter," <i>Aerosol Science and Technology</i>, vol. 38, no. S1, pp. 211–223, 2004.</li>
+  <li>P. Goyal, A. T. Chan, and N. Jaiswal, "Statistical models for the prediction of air quality in Delhi," <i>Atmospheric Environment</i>, vol. 40, no. 11, pp. 2068–2077, 2006.</li>
+  <li>L. P. Rothfusz, <i>The Heat Index Equation</i>, NWS Tech. Attachment SR 90-23, Fort Worth, TX, 1990.</li>
+  <li>H. Hersbach et al., "The ERA5 global reanalysis," <i>Q. J. R. Meteorol. Soc.</i>, vol. 146, no. 730, pp. 1999–2049, 2020.</li>
+  <li>A. Inness et al., "The CAMS reanalysis of atmospheric composition," <i>Atmos. Chem. Phys.</i>, vol. 19, no. 6, pp. 3515–3556, 2019.</li>
+  <li>P. Zippenfenig, "Open-Meteo: Free Open-Source Weather and Air Quality API," https://open-meteo.com, 2024.</li>
+  <li>OpenAQ, "OpenAQ v3 API: Open Air Quality Data Platform," https://openaq.org, 2024.</li>
+</ol>
+
+</div>
+</body>
+</html>

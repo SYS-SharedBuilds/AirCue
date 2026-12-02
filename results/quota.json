@@ -16,7 +16,11 @@
     "total_tokens": 20680
   },
   "2026-12-01": {
-    "calls": 128,
-    "total_tokens": 18304
+    "calls": 176,
+    "total_tokens": 26615
+  },
+  "2026-12-02": {
+    "calls": 32,
+    "total_tokens": 4576
   }
 }
