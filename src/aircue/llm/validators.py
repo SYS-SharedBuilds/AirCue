@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any, NamedTuple
 
 
@@ -23,8 +24,13 @@ INDOOR_VENTILATION_BLACKLIST = [
     "stuffiness",
     "खिड़की",
     "खिड़कियां",
+    "खिड़कियाँ",
+    "खिड़कियों",
     "दरवाजा",
     "दरवाजे",
+    "दरवाजों",
+    "दरवाज़ा",
+    "दरवाज़े",
     "हवादार",
     "सफाई",
 ]
@@ -67,10 +73,17 @@ def validate_sentence_count(text: str, max_sentences: int = 2) -> bool:
 
 def validate_no_indoor_ventilation(text: str) -> bool:
     """Enforce outdoor stance: zero indoor ventilation or door/window mentions."""
-    lowered = text.lower()
+    lowered = unicodedata.normalize("NFC", text.lower())
     for word in INDOOR_VENTILATION_BLACKLIST:
-        # Match whole words to avoid sub-word false positives like 'door' in 'indoors'
-        if re.search(rf"\b{re.escape(word)}\b", lowered):
+        word = unicodedata.normalize("NFC", word)
+        if _DEVANAGARI_RE.search(word):
+            # Devanagari vowel signs and nukta are not \w, so \b splits words mid-way.
+            # Require a word start, then allow inflected suffixes (e.g. खिड़कियों).
+            pattern = rf"(?<![\wऀ-ॿ]){re.escape(word)}"
+        else:
+            # Match whole words to avoid sub-word false positives like 'door' in 'indoors'
+            pattern = rf"\b{re.escape(word)}\b"
+        if re.search(pattern, lowered):
             return False
     return True
 
@@ -101,26 +114,43 @@ def validate_language_script(text: str, expected_lang: str) -> bool:
         return (latin_chars / total_alpha) >= 0.60
 
 
+_DEVANAGARI_RE = re.compile(r"[ऀ-ॿ]")
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+# Pollutant names contain digits that are not numeric claims.
+_POLLUTANT_NAME_RE = re.compile(r"pm\s*2[.,]5|pm\s*10|पीएम\s*2[.,]5|पीएम\s*10", re.IGNORECASE)
+_NUMBER_RE = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?![\d.])")
+
+
+def _number_forms(value: float) -> set[str]:
+    """Spellings of a fact value a faithful announcement may use (exact, int, rounded)."""
+    forms = {str(value), str(int(value)), str(int(round(value)))}
+    if isinstance(value, float):
+        forms.add(f"{value:.1f}")
+    return forms
+
+
 def validate_no_hallucinated_digits(text: str, input_facts: dict[str, Any]) -> bool:
-    """Ensure no digits appear in text that were not explicitly in input facts."""
-    found_digits = re.findall(r"\b\d+\b", text)
-    if not found_digits:
+    """Ensure no numbers appear in text that were not explicitly in input facts.
+
+    Decimals are matched whole ("85.3", not "85" and "3"), Devanagari digits are
+    normalised, and pollutant names such as "PM2.5" are not treated as numbers.
+    """
+    normalised = _POLLUTANT_NAME_RE.sub(" ", text.translate(_DEVANAGARI_DIGITS))
+    found_numbers = _NUMBER_RE.findall(normalised)
+    if not found_numbers:
         return True
 
-    # Extract all numbers from input facts
-    valid_numbers = set()
+    valid_numbers: set[str] = set()
     for v in input_facts.values():
+        if isinstance(v, bool):
+            continue
         if isinstance(v, (int, float)):
-            valid_numbers.add(str(int(v)))
-            valid_numbers.add(str(v))
+            valid_numbers |= _number_forms(v)
         elif isinstance(v, str):
-            for d in re.findall(r"\b\d+\b", v):
-                valid_numbers.add(d)
+            for d in _NUMBER_RE.findall(v.translate(_DEVANAGARI_DIGITS)):
+                valid_numbers |= _number_forms(float(d)) | {d}
 
-    for num in found_digits:
-        if num not in valid_numbers:
-            return False
-    return True
+    return all(num in valid_numbers for num in found_numbers)
 
 
 def validate_announcement(text: str, expected_lang: str, input_facts: dict[str, Any]) -> ValidationResult:

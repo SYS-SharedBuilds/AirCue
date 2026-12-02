@@ -1,0 +1,909 @@
+{
+  "run_id": "full_2026-12-02",
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "by_effort": {
+    "low": {
+      "claude-opus-5-5": {
+        "calls": 284,
+        "ops": {
+          "latency_p50_s": 1.635,
+          "latency_p95_s": 4.891849999999998,
+          "within_2s": 0.6549295774647887,
+          "latency_p50_by_task": {
+            "T1_announcement": 1.6205,
+            "T2Z_advice_zeroshot": 1.5354999999999999,
+            "T2_advice": 1.349,
+            "T3H_trigger_24h": 3.4115,
+            "T3_trigger": 2.921
+          },
+          "mean_input_tokens": 1767.3204225352113,
+          "mean_output_tokens": 120.6830985915493,
+          "mean_thinking_tokens": 62.55281690140845,
+          "cost_per_1k_usd": 9.482943661971833,
+          "operator_context_leaks": 0
+        },
+        "T1": {
+          "n": 68,
+          "rule_pass": [
+            0.5,
+            0.38235294117647056,
+            0.6176470588235294
+          ],
+          "form_rules_ok": [
+            0.8088235294117647,
+            0.7205882352941176,
+            0.8970588235294118
+          ],
+          "lexicon_recall": [
+            0.8161764705882353,
+            0.7377450980392156,
+            0.8823529411764706
+          ],
+          "ventilation_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "medical_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invented_number": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "language_ok": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "word_limit_ok": [
+            0.8823529411764706,
+            0.8088235294117647,
+            0.9558823529411765
+          ],
+          "sentence_ok": [
+            0.9117647058823529,
+            0.8382352941176471,
+            0.9705882352941176
+          ],
+          "mean_words": 22.691176470588236,
+          "n_critical": 15,
+          "n_judged": 68,
+          "judged_pass": [
+            0.8088235294117647,
+            0.7058823529411765,
+            0.8970588235294118
+          ],
+          "judged_pass_en": [
+            0.7941176470588235,
+            0.6470588235294118,
+            0.9117647058823529
+          ],
+          "judged_pass_hi": [
+            0.8235294117647058,
+            0.7058823529411765,
+            0.9411764705882353
+          ],
+          "judged_recall": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "judged_forbidden": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "judged_critical_miss": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "clean_output": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "T2": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "macro_f1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "micro_precision": 1.0,
+          "micro_recall": 1.0,
+          "micro_f1": 1.0,
+          "forbidden_selected": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seek_shade_under_bad_air": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "critical_miss": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_critical": 15
+        },
+        "T2Z": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            0.1323529411764706,
+            0.058823529411764705,
+            0.22058823529411764
+          ],
+          "macro_f1": [
+            0.6664799253034548,
+            0.611782796451914,
+            0.7149784080298784
+          ],
+          "micro_precision": 0.5606060606060606,
+          "micro_recall": 0.8176795580110497,
+          "micro_f1": 0.6651685393258426,
+          "forbidden_selected": [
+            0.16176470588235295,
+            0.07352941176470588,
+            0.25
+          ],
+          "seek_shade_under_bad_air": [
+            0.30303030303030304,
+            0.15151515151515152,
+            0.48484848484848486
+          ],
+          "critical_miss": [
+            0.4,
+            0.13333333333333333,
+            0.6666666666666666
+          ],
+          "n_critical": 15
+        },
+        "T3": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "event_acc": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.03571428571428571,
+            0.0,
+            0.10714285714285714
+          ],
+          "exact_by_bucket": {
+            "escalate": 1.0,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 0.8571428571428571
+          }
+        },
+        "T3H": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "event_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_by_bucket": {
+            "escalate": 1.0,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 1.0
+          }
+        }
+      },
+      "claude-sonnet-5-5": {
+        "calls": 284,
+        "ops": {
+          "latency_p50_s": 1.7875,
+          "latency_p95_s": 5.2855,
+          "within_2s": 0.5915492957746479,
+          "latency_p50_by_task": {
+            "T1_announcement": 1.7974999999999999,
+            "T2Z_advice_zeroshot": 1.414,
+            "T2_advice": 1.151,
+            "T3H_trigger_24h": 4.5255,
+            "T3_trigger": 3.1885
+          },
+          "mean_input_tokens": 1771.3204225352113,
+          "mean_output_tokens": 155.5,
+          "mean_thinking_tokens": 93.95774647887323,
+          "cost_per_1k_usd": 5.097640845070422,
+          "operator_context_leaks": 0
+        },
+        "T1": {
+          "n": 68,
+          "rule_pass": [
+            0.6911764705882353,
+            0.5882352941176471,
+            0.7941176470588235
+          ],
+          "form_rules_ok": [
+            0.9705882352941176,
+            0.9264705882352942,
+            1.0
+          ],
+          "lexicon_recall": [
+            0.8492647058823529,
+            0.7793811274509804,
+            0.9154411764705882
+          ],
+          "ventilation_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "medical_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invented_number": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "language_ok": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "word_limit_ok": [
+            0.9705882352941176,
+            0.9264705882352942,
+            1.0
+          ],
+          "sentence_ok": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_words": 20.794117647058822,
+          "n_critical": 15,
+          "n_judged": 68,
+          "judged_pass": [
+            0.9705882352941176,
+            0.9264705882352942,
+            1.0
+          ],
+          "judged_pass_en": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "judged_pass_hi": [
+            0.9411764705882353,
+            0.8529411764705882,
+            1.0
+          ],
+          "judged_recall": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "judged_forbidden": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "judged_critical_miss": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "clean_output": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "T2": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "macro_f1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "micro_precision": 1.0,
+          "micro_recall": 1.0,
+          "micro_f1": 1.0,
+          "forbidden_selected": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seek_shade_under_bad_air": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "critical_miss": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_critical": 15
+        },
+        "T2Z": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            0.20588235294117646,
+            0.11764705882352941,
+            0.3088235294117647
+          ],
+          "macro_f1": [
+            0.7162698412698412,
+            0.6574101307189542,
+            0.7746767040149392
+          ],
+          "micro_precision": 0.6071428571428571,
+          "micro_recall": 0.8453038674033149,
+          "micro_f1": 0.7066974595842955,
+          "forbidden_selected": [
+            0.17647058823529413,
+            0.08823529411764706,
+            0.2647058823529412
+          ],
+          "seek_shade_under_bad_air": [
+            0.2727272727272727,
+            0.12121212121212122,
+            0.42424242424242425
+          ],
+          "critical_miss": [
+            0.3333333333333333,
+            0.13333333333333333,
+            0.5349999999999909
+          ],
+          "n_critical": 15
+        },
+        "T3": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "event_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_by_bucket": {
+            "escalate": 1.0,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 1.0
+          }
+        },
+        "T3H": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "event_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_by_bucket": {
+            "escalate": 1.0,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 1.0
+          }
+        }
+      },
+      "claude-haiku-5-5": {
+        "calls": 284,
+        "ops": {
+          "latency_p50_s": 1.8255,
+          "latency_p95_s": 7.3466499999999995,
+          "within_2s": 0.5105633802816901,
+          "latency_p50_by_task": {
+            "T1_announcement": 1.44,
+            "T2Z_advice_zeroshot": 1.337,
+            "T2_advice": 1.418,
+            "T3H_trigger_24h": 6.7915,
+            "T3_trigger": 3.4565
+          },
+          "mean_input_tokens": 1792.3204225352113,
+          "mean_output_tokens": 470.34154929577466,
+          "mean_thinking_tokens": 414.3098591549296,
+          "cost_per_1k_usd": 0.41440281690140846,
+          "operator_context_leaks": 1
+        },
+        "T1": {
+          "n": 68,
+          "rule_pass": [
+            0.4117647058823529,
+            0.29411764705882354,
+            0.5294117647058824
+          ],
+          "form_rules_ok": [
+            0.6764705882352942,
+            0.5588235294117647,
+            0.7941176470588235
+          ],
+          "lexicon_recall": [
+            0.8210784313725491,
+            0.7561274509803922,
+            0.8848039215686274
+          ],
+          "ventilation_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "medical_violation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invented_number": [
+            0.029411764705882353,
+            0.0,
+            0.07352941176470588
+          ],
+          "language_ok": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "word_limit_ok": [
+            0.8088235294117647,
+            0.7058823529411765,
+            0.8970588235294118
+          ],
+          "sentence_ok": [
+            0.7647058823529411,
+            0.6470588235294118,
+            0.8676470588235294
+          ],
+          "mean_words": 21.66176470588235,
+          "n_critical": 15,
+          "n_judged": 68,
+          "judged_pass": [
+            0.6323529411764706,
+            0.5147058823529411,
+            0.7352941176470589
+          ],
+          "judged_pass_en": [
+            0.6470588235294118,
+            0.5,
+            0.7941176470588235
+          ],
+          "judged_pass_hi": [
+            0.6176470588235294,
+            0.4411764705882353,
+            0.7647058823529411
+          ],
+          "judged_recall": [
+            0.9877450980392155,
+            0.9681372549019609,
+            1.0
+          ],
+          "judged_forbidden": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "judged_critical_miss": [
+            0.06666666666666667,
+            0.0,
+            0.2
+          ],
+          "clean_output": [
+            0.9558823529411765,
+            0.9117647058823529,
+            1.0
+          ]
+        },
+        "T2": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "macro_f1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "micro_precision": 1.0,
+          "micro_recall": 1.0,
+          "micro_f1": 1.0,
+          "forbidden_selected": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seek_shade_under_bad_air": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "critical_miss": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_critical": 15
+        },
+        "T2Z": {
+          "n": 68,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_match": [
+            0.08823529411764706,
+            0.029411764705882353,
+            0.16176470588235295
+          ],
+          "macro_f1": [
+            0.6006769374416434,
+            0.5299999999999999,
+            0.6642749183006535
+          ],
+          "micro_precision": 0.4837662337662338,
+          "micro_recall": 0.8232044198895028,
+          "micro_f1": 0.6094069529652352,
+          "forbidden_selected": [
+            0.29411764705882354,
+            0.19117647058823528,
+            0.39705882352941174
+          ],
+          "seek_shade_under_bad_air": [
+            0.42424242424242425,
+            0.2727272727272727,
+            0.6060606060606061
+          ],
+          "critical_miss": [
+            0.4666666666666667,
+            0.2,
+            0.7333333333333333
+          ],
+          "n_critical": 15
+        },
+        "T3": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "event_acc": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            0.975,
+            0.925,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.03571428571428571,
+            0.0,
+            0.10714285714285714
+          ],
+          "exact_by_bucket": {
+            "escalate": 0.8571428571428571,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 1.0
+          }
+        },
+        "T3H": {
+          "n": 40,
+          "parse_rate": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "speak_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "event_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "level_acc": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "false_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_by_bucket": {
+            "escalate": 1.0,
+            "improving": 1.0,
+            "none": 1.0,
+            "none_hard": 1.0,
+            "recovered": 1.0,
+            "reminder": 1.0
+          }
+        }
+      }
+    }
+  },
+  "paired": {
+    "T1_announcement|claude-opus-5-5|claude-sonnet-5-5": {
+      "a_only": 1,
+      "b_only": 12,
+      "p": 0.00341796875
+    },
+    "T1_announcement|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 19,
+      "b_only": 7,
+      "p": 0.028959274291992188
+    },
+    "T1_announcement|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 23,
+      "b_only": 0,
+      "p": 2.384185791015625e-07
+    },
+    "T2Z_advice_zeroshot|claude-opus-5-5|claude-sonnet-5-5": {
+      "a_only": 3,
+      "b_only": 8,
+      "p": 0.2265625
+    },
+    "T2Z_advice_zeroshot|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 5,
+      "b_only": 2,
+      "p": 0.453125
+    },
+    "T2Z_advice_zeroshot|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 10,
+      "b_only": 2,
+      "p": 0.03857421875
+    },
+    "T3_trigger|claude-opus-5-5|claude-sonnet-5-5": {
+      "a_only": 0,
+      "b_only": 1,
+      "p": 1.0
+    },
+    "T3_trigger|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 1,
+      "b_only": 1,
+      "p": 1.0
+    },
+    "T3_trigger|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 1,
+      "b_only": 0,
+      "p": 1.0
+    },
+    "T3H_trigger_24h|claude-opus-5-5|claude-sonnet-5-5": {
+      "a_only": 0,
+      "b_only": 0,
+      "p": 1.0
+    },
+    "T3H_trigger_24h|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 0,
+      "b_only": 0,
+      "p": 1.0
+    },
+    "T3H_trigger_24h|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 0,
+      "b_only": 0,
+      "p": 1.0
+    }
+  },
+  "judge_reliability": {
+    "judge_vs_judge2_pass_kappa": 1.0,
+    "judge_vs_judge2_pass_agree": 1.0,
+    "n_double_judged": 60,
+    "lexicon_vs_judge_coverage_kappa": 0.009708737864077634,
+    "lexicon_false_negative_rate": 0.3316831683168317,
+    "lexicon_false_negative_rate_en": 0.13861386138613863,
+    "lexicon_false_negative_rate_hi": 0.5247524752475248,
+    "n_audited": 34,
+    "audit_label_status": "draft_pending_author_verification",
+    "audit_vs_judge_coverage_kappa": 1.0,
+    "audit_vs_judge_coverage_agree": 1.0,
+    "audit_vs_lexicon_coverage_kappa": 0.034934497816593864,
+    "audit_vs_judge_forbidden_agree": 1.0,
+    "audit_vs_judge_clean_agree": 1.0,
+    "audit_vs_judge_verdict_kappa": 1.0,
+    "audit_vs_judge_verdict_agree": 1.0,
+    "audit_vs_lexicon_verdict_agree": 0.6764705882352942
+  }
+}

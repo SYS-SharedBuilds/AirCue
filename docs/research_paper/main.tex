@@ -1,0 +1,373 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{AirCue: Benchmarking Large Language Models for Safety-Critical,\\
+Bilingual Air-Quality and Heat Advisories in Indian Schools}
+
+\author{
+\IEEEauthorblockN{Yusuf Malu Bhai Wala, Shehzan Khan, Shorya Agrawal, Rakshita Patil}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+Prestige Institute of Engineering Management and Research (PIEMR), Indore, India}
+\and
+\IEEEauthorblockN{Mentor: Dr.~Piyush Chaudhary}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+PIEMR, Indore, India}
+\and
+\IEEEauthorblockN{Head of Department: Dr.~Rupali Pathak}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+PIEMR, Indore, India}
+}
+
+\maketitle
+
+\begin{abstract}
+AirCue is an outdoor-activity advisory system for schools in Madhya Pradesh that
+turns PM\textsubscript{2.5}/PM\textsubscript{10} readings and temperature into
+short spoken announcements in English and Hindi. A deterministic state machine
+decides \emph{when} to speak and a 200-entry scenario table decides \emph{what}
+advice applies; a large language model (LLM) only phrases the message. We ask how
+much of this pipeline an LLM can be trusted with. We benchmark three current
+Claude models (Opus~5.5, Sonnet~5.5, Haiku~5.5) on 852 calls over five tasks
+built from a real 2026-11-30 station snapshot: (T1) announcement generation under
+the production prompt, (T2) policy-grounded advice selection, (T2Z) zero-shot
+advice selection, and (T3/T3H) emulation of the alert state machine over 6-h and
+24-h windows. Under policy grounding all models select advice perfectly
+(100\% exact match) and emulate the trigger logic at 97.5--100\%. Without the
+policy, exact match collapses to 8.8--20.6\% and 16--29\% of answers contain
+advice the policy forbids (e.g.\ ``seek shade'' under poor air). For phrasing,
+Sonnet~5.5 passes all safety and form rules in 97.1\% [92.6,~100] of cases,
+significantly ahead of Opus~5.5 (80.9\%, McNemar $p{=}0.0034$) and Haiku~5.5
+(63.2\%, $p{<}10^{-4}$); no model produced forbidden advice. We also show that a
+keyword lexicon scorer misses 52.5\% of valid Hindi advice ($\kappa{=}0.01$
+against an LLM judge), whereas two independent judges agree perfectly
+($\kappa{=}1.0$). The results support a ``deterministic core, generative skin''
+design: decisions stay in code, LLMs only write the words.
+\end{abstract}
+
+\begin{IEEEkeywords}
+air quality index, heat stress, large language models, benchmarking, LLM-as-a-judge,
+Hindi NLP, public-health alerts, safety-critical NLG
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+Indian school children spend assembly, physical-training (PT), recess and
+dismissal periods outdoors, often during episodes of poor air and extreme heat.
+India's National Air Quality Index (NAQI)~\cite{cpcb2014} and WHO's 2021
+guidelines~\cite{who2021} define clear thresholds, but the people who must act
+on them---PT teachers and principals---need short, actionable instructions in
+the local language at the right moment, not dashboards.
+
+AirCue closes this gap. It ingests station and reanalysis data, computes the
+NAQI category and a heat level, and plays a short voice announcement over the
+school's public-address system. Its core design choice is that \emph{decisions
+are deterministic}: an alert state machine with confirmation windows and
+hysteresis decides when to speak, and a fixed scenario table decides which
+advice codes apply. An LLM is used only to phrase that advice naturally in
+English or Hindi, followed by rule-based validators.
+
+That design raises an empirical question that matters well beyond this project:
+\emph{if we handed more of the pipeline to an LLM, what would break, and how
+often?} This paper answers it with a metric-heavy benchmark. Our contributions:
+\begin{itemize}
+\item A five-task benchmark (T1, T2, T2Z, T3, T3H) built from real AQI data, with
+      ground truth produced by AirCue's deterministic components.
+\item A comparison of three current Claude models on quality, safety, latency
+      and cost, with bootstrap confidence intervals and exact McNemar tests.
+\item Evidence that policy grounding, not model size, sets advice correctness:
+      100\% with the policy versus at most 20.6\% without it.
+\item A judge-reliability study showing that keyword scoring is unusable for Hindi
+      safety text, plus two validator fixes merged into AirCue.
+\end{itemize}
+
+%=====================================================================
+\section{Related Work}
+\textbf{Air-quality indices and heat.} NAQI maps pollutant sub-indices to six
+categories~\cite{cpcb2014}; WHO's 2021 update tightened PM\textsubscript{2.5}
+guidance~\cite{who2021}. Apparent temperature follows Steadman~\cite{steadman1979}
+and the NWS heat-index regression~\cite{rothfusz1990}. Gap-filling uses
+CAMS reanalysis~\cite{inness2019}, OpenAQ~\cite{openaq} and
+Open-Meteo~\cite{openmeteo}.
+
+\textbf{LLM evaluation.} HELM~\cite{liang2022helm} argued for multi-metric,
+scenario-based evaluation; we follow that spirit with task-specific safety
+metrics. LLM-as-a-judge~\cite{zheng2023judge} is now common for open-ended text;
+we validate our judge against a second judge and a hand-labelled audit rather
+than assuming it is reliable.
+
+%=====================================================================
+\section{System Overview}
+\textbf{Category and heat level.} AirCue computes the NAQI index from
+PM\textsubscript{2.5}/PM\textsubscript{10} breakpoints and collapses it to five
+alert levels (L0 good/satisfactory to L4 severe). Heat is graded H0--H3 at
+32/38/43\,\textdegree C apparent temperature.
+
+\textbf{Alert state machine.} A level change must persist for 3600\,s with at
+least two samples before it is confirmed. Hysteresis bands (enter/exit at
+101/90, 201/185, 301/280, 401/375) prevent flapping. Reminders repeat every
+10800/7200/3600/1800\,s for L1--L4, and de-escalation is announced at once.
+
+\textbf{Scenario table.} 200 scenarios, keyed by
+\{AQI level, heat level, time slot, data source\}, map to 12 advice codes, e.g.\
+\texttt{MOVE\_ACTIVITY\_INDOORS}, \texttt{CANCEL\_OUTDOOR},
+\texttt{SEEK\_SHADE}. Each scenario lists required and forbidden codes. For
+instance, \texttt{SEEK\_SHADE} is forbidden at AQI~$\geq$~L2, because shade does
+not protect against particulates.
+
+\textbf{Generation and validation.} The production prompt passes the facts and
+the required codes to the LLM. Validators reject outputs that are over 30 words
+or 2 sentences, that suggest indoor ventilation (opening windows or doors), that
+give medical advice, or that contain numbers not present in the facts.
+
+%=====================================================================
+\section{Benchmark Design}
+\subsection{Data}
+All items come from the 2026-11-30 AirCue snapshot of Madhya Pradesh stations.
+For T1, T2 and T2Z we drew 68 scenarios by stratified sampling over 28 strata:
+48 from measured stations and 20 from model (CAMS) data. AQI levels L0--L4
+contribute 17/18/16/11/6 items, heat levels H0--H3 21/21/17/9, and the time
+slots are assembly~16, sports/PT~16, recess~12, dismissal~12 and other~12.
+Language is balanced at 34 English and 34 Hindi.
+For T3 and T3H we drew 40 windows each, balanced over six outcome buckets
+(none, none-hard, escalate, reminder, improving, recovered; 7/7/7/7/6/6).
+Ground truth comes from replaying AirCue's \texttt{AQIMonitor}.
+T3 windows span 6\,h (mean 2.0 events, max 5); T3H windows span 24\,h and were
+chosen to contain $\geq$2 events or near-threshold values (mean 5.0, max 12).
+
+\subsection{Tasks}
+\begin{itemize}
+\item \textbf{T1 Announcement.} The production prompt; output scored on safety
+      and form.
+\item \textbf{T2 Advice (policy).} Given the scenario and the policy tiers,
+      return the set of advice codes.
+\item \textbf{T2Z Advice (zero-shot).} The same task with only the code meanings
+      and no policy, which tests the model's own judgement.
+\item \textbf{T3/T3H Trigger.} Given a textual specification of the state
+      machine and a time series, list the announcements it would emit.
+\end{itemize}
+
+\subsection{Models and Protocol}
+We evaluated Claude Opus~5.5, Sonnet~5.5 and Haiku~5.5 at low reasoning effort,
+with no tools, one call per item and no retries. Fable~5.2 was excluded for
+access reasons at run time. Models were accessed through Anthropic's
+command-line interface in non-interactive mode. This setting adds a fixed
+operator preamble of about 970 input tokens to every call; we could not remove
+it, it is identical across models, and it is included in the token counts.
+Latency is the server-side API duration. Cost is a \emph{list-price equivalent}
+computed from token counts (USD per million input/output tokens: Opus 4/20,
+Sonnet 2/10, Haiku 0.10/0.50), not an amount billed. A 20-item pilot (180 calls,
+\$0.83 equivalent) came before the main run; there, T2 and T3 already reached a
+100\% ceiling, so for the main run we added the harder T2Z and T3H tasks. The
+main run made 852 calls with 0 errors at \$4.26 list-equivalent.
+
+\subsection{Metrics}
+\textbf{T1.} An output passes when it covers every required advice code, contains
+no forbidden or ventilation advice, gives no medical advice, invents no numbers,
+is clean (no reasoning, drafts or meta-text), and respects the word and sentence
+limits. Coverage, forbidden advice and cleanliness are judged by an LLM judge
+(Opus~5.5, blinded to which model wrote the text); form, numbers and the
+blacklist are checked by AirCue's own validators. \emph{Critical miss} is
+failing to recommend indoor or cancel actions when AQI~$\geq$~L3.
+\textbf{T2/T2Z.} Exact set match, micro and macro F1 over codes, forbidden-code
+rate, and critical miss.
+\textbf{T3.} Exact event-list match, false-alarm rate and missed-alarm rate.
+\textbf{Statistics.} 95\% percentile bootstrap CIs ($B{=}2000$)~\cite{efron1979},
+exact two-sided McNemar tests on paired items~\cite{mcnemar1947}, and Cohen's
+$\kappa$~\cite{cohen1960} for agreement.
+
+%=====================================================================
+\section{Results}
+\input{tables/main_results.tex}
+
+\subsection{T1: Announcement Generation}
+Table~\ref{tab:main} and Fig.~\ref{fig:quality} summarise the results. Sonnet~5.5
+passes 97.1\% of announcements (English 100\%, Hindi 94.1\%), against 80.9\% for
+Opus~5.5 and 63.2\% for Haiku~5.5. All differences are significant under
+McNemar's test (Table~\ref{tab:mcnemar}). Safety content was strong for every
+model: judged advice recall was 100/100/98.8\%, and no model produced forbidden,
+ventilation or medical advice. Failures were almost entirely about \emph{form}:
+\begin{itemize}
+\item \textbf{Opus} (13 fails): word limit 8, sentence limit 6.
+\item \textbf{Sonnet} (2 fails): word limit 2.
+\item \textbf{Haiku} (25 fails): word 13, sentence 16, invented number 2,
+      missing advice 2, unclean output 3.
+\end{itemize}
+Mean length was 22.7/20.8/21.7 words. Haiku~5.5 was the only model with
+safety-relevant faults: a 6.7\% critical miss (1 of 15 high-AQI items), 2.9\%
+invented numbers, and 4.4\% unclean outputs. In one of those, the model echoed
+part of the operator preamble; that text was redacted from the released data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_quality.pdf}
+\caption{Headline quality per task with 95\% bootstrap CIs.}
+\label{fig:quality}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Exact McNemar tests on paired items ($b$: only the first model passes;
+$c$: only the second passes).}
+\label{tab:mcnemar}
+\begin{tabular}{llrrr}
+\toprule
+Task & Pair & $b$ & $c$ & $p$ \\
+\midrule
+T1 & Opus vs Sonnet & 1 & 12 & 0.0034 \\
+T1 & Opus vs Haiku & 19 & 7 & 0.029 \\
+T1 & Sonnet vs Haiku & 23 & 0 & $<$0.0001 \\
+T2Z & Sonnet vs Haiku & -- & -- & 0.039 \\
+T2Z & other pairs & -- & -- & n.s. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{T2 vs.\ T2Z: The Value of Policy Grounding}
+With the policy tiers in the prompt, every model reached 100\% exact match with
+zero forbidden codes. Without them (T2Z), exact match fell to 13.2/20.6/8.8\%
+(Opus/Sonnet/Haiku) and macro F1 to 66.6/71.6/60.1. Micro precision was low
+(0.56/0.61/0.48) while recall stayed high (0.82/0.85/0.82): the models
+\emph{over-advise}. The most frequent extra codes were
+\texttt{LIMIT\_HEAVY\_EXERTION} (86), \texttt{REDUCE\_OUTDOOR} (76),
+\texttt{LIGHT\_CLOTHING} (75) and \texttt{SEEK\_SHADE} (42). The most frequent
+misses were the strong actions \texttt{MOVE\_ACTIVITY\_INDOORS} (32),
+\texttt{KEEP\_STUDENTS\_INDOORS} (16) and \texttt{CANCEL\_OUTDOOR} (16). This
+pattern is dangerous: models choose milder steps when the policy demands
+stronger ones. \texttt{SEEK\_SHADE} under AQI~$\geq$~L2 appeared in
+30.3/27.3/42.4\% of eligible items, and the critical-miss rate reached
+40.0/33.3/46.7\%. Exact match fell steadily with severity
+(L0--L4: 0.37, 0.17, 0.02, 0, 0), so the errors cluster exactly where the stakes
+are highest.
+
+\subsection{T3/T3H: Trigger Emulation}
+Given an explicit textual specification, the models emulated the state machine
+almost perfectly (Fig.~\ref{fig:trigger}). T3 exact match was
+97.5/100/97.5\%. The only misses were a reminder that Opus did not emit and an
+escalation that Haiku did not emit (missed alarm 3.6\%, false alarm 0\%). On the
+harder 24-h windows (T3H), all three models scored 100\%. The cost of this
+accuracy is time: median latency was 3.18\,s for T3 and 4.78\,s for T3H, against
+1.3--1.7\,s for the other tasks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_trigger_buckets.pdf}
+\caption{T3/T3H exact match by outcome bucket.}
+\label{fig:trigger}
+\end{figure}
+
+\subsection{Latency and Cost}
+\input{tables/ops.tex}
+Table~\ref{tab:ops} and Figs.~\ref{fig:latency}--\ref{fig:cost} show the
+operational profile. Median latency was similar across models (1.64--1.83\,s),
+but tails differed: p95 was 4.89/5.29/7.35\,s. Haiku~5.5 produced about 3.9$\times$
+more output tokens than Opus~5.5, mostly internal reasoning (414 vs.\ 63 thinking
+tokens), which explains its long tail. At list prices, 1{,}000 calls cost
+\$9.48/\$5.10/\$0.41. A school polling every 15 minutes and announcing a few times
+a day makes well under 100 generation calls per day, so even the most expensive
+model costs under \$1/day per school.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_latency.pdf}
+\caption{Latency distribution per model (server-side API duration).}
+\label{fig:latency}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cost_quality.pdf}
+\caption{Cost per 1k calls (list-price equivalent) versus T1 judged pass rate.}
+\label{fig:cost}
+\end{figure}
+
+\subsection{Judge Reliability}
+The scorer matters as much as the model. AirCue's original keyword lexicon
+agreed with the LLM judge on coverage at only $\kappa{=}0.0097$. It wrongly failed
+33.2\% of outputs that did cover the advice: 13.9\% in English and 52.5\% in Hindi,
+because Hindi paraphrases rarely reuse the lexicon's exact words. Scored with the
+lexicon alone, the T1 pass rates would have been 50.0/69.1/41.2\%, which
+understates every model. A second, independent judge (Sonnet~5.5, $n{=}60$)
+agreed with the primary judge on 100\% of items ($\kappa{=}1.0$). A stratified
+audit of 34 outputs (random plus judge-flagged) also agreed with the judge on
+every item for coverage, forbidden advice, cleanliness and verdict
+($\kappa{=}1.0$), against 67.6\% verdict agreement for the lexicon. The audit
+labels are a first draft and still need verification by a Hindi-speaking author.
+
+\subsection{Validator Fixes}
+The benchmark exposed two defects in AirCue's validators, which we fixed:
+\begin{enumerate}
+\item The ventilation blacklist missed Hindi inflections (e.g.\ plural forms of
+      ``window'') and spellings that use a decomposed nukta character. We now
+      apply Unicode NFC normalisation and use Devanagari-aware prefix matching.
+\item The invented-number check treated Devanagari digits and pollutant names
+      (``PM2.5'') as hallucinated numbers. It now normalises digits, strips
+      pollutant names, and matches whole decimals against the allowed forms of
+      each fact.
+\end{enumerate}
+22 new regression tests cover both fixes; the full suite passes.
+
+%=====================================================================
+\section{Discussion}
+\textbf{Deterministic core, generative skin.} The clearest result is the T2/T2Z
+gap. The same models that select advice perfectly with the policy pick forbidden
+or too-weak advice in up to 47\% of high-AQI cases without it. Advice policy
+must therefore stay in code, as AirCue does. Trigger emulation (T3/T3H) was
+accurate but 2--3$\times$ slower and non-deterministic; a small deterministic state machine
+gives the same answer in microseconds with a formal guarantee.
+
+\textbf{Model choice.} For the generative skin, Sonnet~5.5 offers the best
+quality (97.1\%) at a mid-range cost. Opus~5.5 is not better here: its outputs
+were slightly longer and broke form rules more often. Haiku~5.5 is 12$\times$
+cheaper than Sonnet but fails one in three announcements and has the worst tail
+latency. AirCue's validator-and-fallback loop would catch most of those
+failures, at the cost of more retries.
+
+\textbf{Evaluation practice.} Keyword scoring silently penalised Hindi. Any
+multilingual safety benchmark should validate its scorer per language before
+reporting numbers.
+
+%=====================================================================
+\section{Limitations}
+(i)~One snapshot date and modest sample sizes (68 scenarios, 40 windows per
+task) give wide CIs for rare strata, e.g.\ only 15 critical items.
+(ii)~Only low effort and one call per item; higher effort or sampling may change
+the results. (iii)~Fable~5.2 was not evaluated. (iv)~The judge belongs to the
+same model family as the systems it scores; agreement with a second judge and
+with the audit reduces but does not remove this concern. (v)~Audit labels are
+still drafts. (vi)~The fixed operator preamble is not part of a production
+deployment and could slightly change behaviour.
+(vii)~Cost is a list-price equivalent, not a billed amount.
+
+%=====================================================================
+\section{Conclusion}
+We benchmarked three Claude models across 852 calls on five AirCue tasks. LLMs
+phrase bilingual school advisories well (up to 97.1\% fully compliant, 0\%
+forbidden advice), and they follow an explicit alert specification almost
+perfectly. They should not be trusted to choose safety advice on their own:
+without the policy, exact match drops to at most 20.6\%, with frequent
+forbidden or too-weak advice at high AQI. The data, per-call results and
+analysis outputs are released with the AirCue repository.
+
+\section*{Acknowledgment}
+We thank Dr.~Piyush Chaudhary for mentorship and Dr.~Rupali Pathak, Head of the
+Department of CSE, PIEMR, for support. We acknowledge the open data
+services OpenAQ, CAMS and Open-Meteo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

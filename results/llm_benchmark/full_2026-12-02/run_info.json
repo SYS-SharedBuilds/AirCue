@@ -1,0 +1,24 @@
+{
+  "run_id": "full_2026-12-02",
+  "snapshot": "aqi_snapshot_2026-11-30.csv",
+  "calls": 852,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "efforts": [
+    "low"
+  ],
+  "items_per_task": {
+    "T1_announcement": 204,
+    "T2_advice": 204,
+    "T2Z_advice_zeroshot": 204,
+    "T3_trigger": 120,
+    "T3H_trigger_24h": 120
+  },
+  "judge_primary": "claude-opus-5-5",
+  "judged_outputs": 204,
+  "cost_basis": "list-price equivalent from token usage",
+  "total_cost_usd": 4.2586
+}

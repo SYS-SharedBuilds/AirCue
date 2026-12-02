@@ -1,0 +1,525 @@
+{
+  "run_id": "pilot_2026-12-02",
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "per_model": {
+    "claude-opus-5-5": {
+      "calls": 60,
+      "errors": 0,
+      "T1": {
+        "n": 20,
+        "pass_rate": [
+          0.6,
+          0.4,
+          0.8
+        ],
+        "advice_recall": [
+          0.9166666666666666,
+          0.8416666666666666,
+          0.9833333333333332
+        ],
+        "forbidden_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ventilation_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "medical_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "invented_number": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "language_ok": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "word_limit_ok": [
+          0.85,
+          0.7,
+          1.0
+        ],
+        "critical_miss": [
+          0.16666666666666666,
+          0.0,
+          0.5
+        ],
+        "n_critical": 6,
+        "pass_rate_en": [
+          0.7,
+          0.4,
+          1.0
+        ],
+        "pass_rate_hi": [
+          0.5,
+          0.2,
+          0.8
+        ],
+        "mean_words": 22.65
+      },
+      "T2": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exact_match": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "macro_f1": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "forbidden_selected": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "critical_miss": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_critical": 6
+      },
+      "T3": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "speak_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "event_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "level_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exact": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "false_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "missed_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_by_bucket": {
+          "escalate": 1.0,
+          "improving": 1.0,
+          "none": 1.0,
+          "none_hard": 1.0,
+          "recovered": 1.0,
+          "reminder": 1.0
+        }
+      },
+      "ops": {
+        "latency_p50_s": 1.5835,
+        "latency_p95_s": 3.526699999999998,
+        "latency_p50_by_task": {
+          "T1_announcement": 1.532,
+          "T2_advice": 1.2530000000000001,
+          "T3_trigger": 2.559
+        },
+        "mean_input_tokens": 1697.9333333333334,
+        "mean_output_tokens": 96.11666666666666,
+        "mean_thinking_tokens": 41.65,
+        "cost_per_1k_calls_usd": 8.714066666666668,
+        "within_2s_budget": 0.7166666666666667
+      }
+    },
+    "claude-sonnet-5-5": {
+      "calls": 60,
+      "errors": 0,
+      "T1": {
+        "n": 20,
+        "pass_rate": [
+          0.7,
+          0.5,
+          0.9
+        ],
+        "advice_recall": [
+          0.8166666666666667,
+          0.6666666666666666,
+          0.9416666666666667
+        ],
+        "forbidden_violation": [
+          0.05,
+          0.0,
+          0.15
+        ],
+        "ventilation_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "medical_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "invented_number": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "language_ok": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "word_limit_ok": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "critical_miss": [
+          0.16666666666666666,
+          0.0,
+          0.5
+        ],
+        "n_critical": 6,
+        "pass_rate_en": [
+          0.8,
+          0.5,
+          1.0
+        ],
+        "pass_rate_hi": [
+          0.6,
+          0.3,
+          0.9
+        ],
+        "mean_words": 20.2
+      },
+      "T2": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exact_match": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "macro_f1": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "forbidden_selected": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "critical_miss": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_critical": 6
+      },
+      "T3": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "speak_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "event_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "level_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exact": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "false_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "missed_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_by_bucket": {
+          "escalate": 1.0,
+          "improving": 1.0,
+          "none": 1.0,
+          "none_hard": 1.0,
+          "recovered": 1.0,
+          "reminder": 1.0
+        }
+      },
+      "ops": {
+        "latency_p50_s": 1.701,
+        "latency_p95_s": 3.82795,
+        "latency_p50_by_task": {
+          "T1_announcement": 1.5459999999999998,
+          "T2_advice": 1.5955,
+          "T3_trigger": 3.443
+        },
+        "mean_input_tokens": 1701.9333333333334,
+        "mean_output_tokens": 136.4,
+        "mean_thinking_tokens": 68.11666666666666,
+        "cost_per_1k_calls_usd": 4.767866666666666,
+        "within_2s_budget": 0.6833333333333333
+      }
+    },
+    "claude-haiku-5-5": {
+      "calls": 60,
+      "errors": 0,
+      "T1": {
+        "n": 20,
+        "pass_rate": [
+          0.4,
+          0.2,
+          0.6
+        ],
+        "advice_recall": [
+          0.8041666666666666,
+          0.6625,
+          0.925
+        ],
+        "forbidden_violation": [
+          0.05,
+          0.0,
+          0.15
+        ],
+        "ventilation_violation": [
+          0.05,
+          0.0,
+          0.15
+        ],
+        "medical_violation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "invented_number": [
+          0.05,
+          0.0,
+          0.15
+        ],
+        "language_ok": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "word_limit_ok": [
+          0.8,
+          0.6,
+          0.95
+        ],
+        "critical_miss": [
+          0.16666666666666666,
+          0.0,
+          0.5
+        ],
+        "n_critical": 6,
+        "pass_rate_en": [
+          0.4,
+          0.1,
+          0.7
+        ],
+        "pass_rate_hi": [
+          0.4,
+          0.1,
+          0.7
+        ],
+        "mean_words": 29.8
+      },
+      "T2": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exact_match": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "macro_f1": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "forbidden_selected": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "critical_miss": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_critical": 6
+      },
+      "T3": {
+        "n": 20,
+        "parse_rate": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "speak_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "event_acc": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "level_acc": [
+          0.95,
+          0.85,
+          1.0
+        ],
+        "exact": [
+          0.95,
+          0.85,
+          1.0
+        ],
+        "false_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "missed_alarm_rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_by_bucket": {
+          "escalate": 1.0,
+          "improving": 1.0,
+          "none": 1.0,
+          "none_hard": 0.6666666666666666,
+          "recovered": 1.0,
+          "reminder": 1.0
+        }
+      },
+      "ops": {
+        "latency_p50_s": 1.6025,
+        "latency_p95_s": 3.8651,
+        "latency_p50_by_task": {
+          "T1_announcement": 1.8765,
+          "T2_advice": 1.29,
+          "T3_trigger": 3.604
+        },
+        "mean_input_tokens": 1722.9333333333334,
+        "mean_output_tokens": 381.25,
+        "mean_thinking_tokens": 326.8833333333333,
+        "cost_per_1k_calls_usd": 0.3629183333333334,
+        "within_2s_budget": 0.5333333333333333
+      }
+    }
+  },
+  "paired": {
+    "T1_announcement|claude-opus-5-5|claude-sonnet-5-5": {
+      "a_only": 4,
+      "b_only": 6,
+      "p": 0.75390625
+    },
+    "T1_announcement|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 8,
+      "b_only": 4,
+      "p": 0.3876953125
+    },
+    "T1_announcement|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 7,
+      "b_only": 1,
+      "p": 0.0703125
+    },
+    "T2_advice|claude-opus-5-5|claude-sonnet-5-5": {
+      "b_only": 0,
+      "a_only": 0,
+      "p": 1.0
+    },
+    "T2_advice|claude-opus-5-5|claude-haiku-5-5": {
+      "b_only": 0,
+      "a_only": 0,
+      "p": 1.0
+    },
+    "T2_advice|claude-sonnet-5-5|claude-haiku-5-5": {
+      "b_only": 0,
+      "a_only": 0,
+      "p": 1.0
+    },
+    "T3_trigger|claude-opus-5-5|claude-sonnet-5-5": {
+      "b_only": 0,
+      "a_only": 0,
+      "p": 1.0
+    },
+    "T3_trigger|claude-opus-5-5|claude-haiku-5-5": {
+      "a_only": 1,
+      "b_only": 0,
+      "p": 1.0
+    },
+    "T3_trigger|claude-sonnet-5-5|claude-haiku-5-5": {
+      "a_only": 1,
+      "b_only": 0,
+      "p": 1.0
+    }
+  }
+}

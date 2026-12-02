@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\caption{Benchmark results at low effort. Values are percentages with 95\% bootstrap confidence intervals.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\toprule
+Metric & Opus 5.5 & Sonnet 5.5 & Haiku 5.5 \\
+\midrule\multicolumn{4}{l}{\textit{T1 announcement (n=68 per model)}}\\
+Judged pass (all rules) & 80.9\,{\scriptsize[71,90]} & 97.1\,{\scriptsize[93,100]} & 63.2\,{\scriptsize[51,74]} \\
+\quad English & 79.4\,{\scriptsize[65,91]} & 100.0\,{\scriptsize[100,100]} & 64.7\,{\scriptsize[50,79]} \\
+\quad Hindi & 82.4\,{\scriptsize[71,94]} & 94.1\,{\scriptsize[85,100]} & 61.8\,{\scriptsize[44,76]} \\
+Advice recall (judged) & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} & 98.8\,{\scriptsize[97,100]} \\
+Forbidden advice $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} \\
+Critical miss $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 6.7\,{\scriptsize[0,20]} \\
+Form rules OK & 80.9\,{\scriptsize[72,90]} & 97.1\,{\scriptsize[93,100]} & 67.6\,{\scriptsize[56,79]} \\
+Invented number $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 2.9\,{\scriptsize[0,7]} \\
+Clean output & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} & 95.6\,{\scriptsize[91,100]} \\
+\midrule\multicolumn{4}{l}{\textit{T2 advice selection, policy given}}\\
+Exact match & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} \\
+Forbidden code $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} \\
+\midrule\multicolumn{4}{l}{\textit{T2Z advice selection, zero-shot}}\\
+Exact match & 13.2\,{\scriptsize[6,22]} & 20.6\,{\scriptsize[12,31]} & 8.8\,{\scriptsize[3,16]} \\
+Macro F1 & 66.6\,{\scriptsize[61,71]} & 71.6\,{\scriptsize[66,77]} & 60.1\,{\scriptsize[53,66]} \\
+Forbidden code $\downarrow$ & 16.2\,{\scriptsize[7,25]} & 17.6\,{\scriptsize[9,26]} & 29.4\,{\scriptsize[19,40]} \\
+Shade under poor air $\downarrow$ & 30.3\,{\scriptsize[15,48]} & 27.3\,{\scriptsize[12,42]} & 42.4\,{\scriptsize[27,61]} \\
+Critical miss $\downarrow$ & 40.0\,{\scriptsize[13,67]} & 33.3\,{\scriptsize[13,53]} & 46.7\,{\scriptsize[20,73]} \\
+\midrule\multicolumn{4}{l}{\textit{T3 / T3H trigger emulation}}\\
+T3 exact (6 h) & 97.5\,{\scriptsize[92,100]} & 100.0\,{\scriptsize[100,100]} & 97.5\,{\scriptsize[92,100]} \\
+T3H exact (24 h) & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} & 100.0\,{\scriptsize[100,100]} \\
+T3H false alarm $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} \\
+T3H missed alarm $\downarrow$ & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} & 0.0\,{\scriptsize[0,0]} \\
+\bottomrule
+\end{tabular}
+\end{table*}
