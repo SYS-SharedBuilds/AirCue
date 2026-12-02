@@ -10,7 +10,11 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const app = express();
 const PORT = process.env.PORT || 5001;
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const PYTHON_PATH = path.join(REPO_ROOT, '.venv/bin/python3');
+const PYTHON_PATH =
+  process.env.AIRCUE_PYTHON ||
+  (process.platform === 'win32'
+    ? path.join(REPO_ROOT, '.venv/Scripts/python.exe')
+    : path.join(REPO_ROOT, '.venv/bin/python3'));
 const BRIDGE_SCRIPT = path.join(__dirname, 'bridge.py');
 
 app.use(cors());
