@@ -1,0 +1,58 @@
+%% AirCue - Sequence: one telemetry reading to a spoken (or suppressed) announcement
+sequenceDiagram
+  autonumber
+  participant N as ESP32 / Telemetry source
+  participant M as MqttClient
+  participant S as AirCueService
+  participant H as humidity + aqi + heat
+  participant SM as ScenarioMonitor
+  participant AQ as AQIMonitor
+  participant HM as HeatMonitor / ColdMonitor
+  participant AD as advice.py (200-scenario table)
+  participant SC as SchoolSchedule
+  participant CT as SystemControls
+  participant AG as ScenarioAgent
+  participant P as AudioPlayer
+  participant L as announcements.jsonl
+
+  N->>M: telemetry JSON (pm2_5, pm10, temp, RH, ts)
+  M->>S: handle_telemetry(TelemetryReading)
+  S->>H: correct_pm_for_humidity(pm2_5, RH) if enabled
+  H-->>S: corrected PM2.5
+  S->>H: calculate_cpcb_aqi(pm25, pm10) when aqi missing
+  S->>H: compute_heat_metric_c(temp, RH, apparent)
+  H-->>S: AQI, heat metric (deg C)
+  S->>SC: get_current_slot(datetime)
+  SC-->>S: slot (assembly, sports_pt, recess, dismissal, other)
+  S->>SM: update(aqi, heat_metric, temp, now, slot, ...)
+  SM->>AQ: update(aqi, now)
+  AQ-->>SM: Event or None (escalate, improving, recovered, reminder)
+  SM->>HM: update(heat_metric, now) and update(temp, now)
+  HM-->>SM: ThermalEvent or None
+  SM->>AD: get_scenario_advice(aqi_lvl, heat_lvl, cold_lvl, slot)
+  AD-->>SM: required codes, forbidden codes
+  SM-->>S: ScenarioEvent or None
+
+  S->>M: publish aircue/site/led {level, colour, pattern}
+  Note over S,M: LED update happens on every reading,<br/>even when speech is suppressed
+
+  S->>SC: is_school_hours(datetime)
+  SC-->>S: true / false
+  opt inside school hours
+    S->>CT: is_speech_suppressed(now)
+    CT-->>S: (muted / snoozed / exam mode?, reason)
+  end
+  Note over S,CT: suppressed = outside school hours,<br/>or muted / snoozed / exam mode
+
+  alt ScenarioEvent is None
+    S-->>N: nothing to announce
+  else ScenarioEvent emitted
+    S->>AG: generate(scenario, language, tone)
+    AG-->>S: AgentDecision (text, source, validation)
+    S->>S: bank_key_for_scenario(...) gives clip_id
+    opt not suppressed
+      S->>P: play(clips/clip_id.wav)
+      P-->>S: spoken = true
+    end
+    S->>L: append JSON line (event, scenario, source,<br/>validation rules, clip, spoken, suppression reason)
+  end

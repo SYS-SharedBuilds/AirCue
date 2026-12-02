@@ -1,0 +1,56 @@
+%% AirCue - Sequence: operator UI request path (React -> Express -> Python bridge)
+sequenceDiagram
+  autonumber
+  actor U as School operator
+  participant R as React client (Vite :5173)
+  participant X as Vite dev proxy
+  participant E as Express server (:5001)
+  participant B as bridge.py (python process)
+  participant F as Files (snapshots, message bank, results, config)
+  participant O as LLM endpoint (optional)
+
+  U->>R: open a screen (e.g. Voice PA, Timeline, Diagnostics)
+  R->>X: GET /api/bank | /api/timeline | /api/diagnostics
+  X->>E: proxy /api/* and /clips/*
+  E->>B: spawn python bridge.py action payload-json
+  B->>F: read message_bank.jsonl / announcements.jsonl / config
+  F-->>B: rows
+  B-->>E: JSON on stdout (exit code 0)
+  E-->>R: 200 JSON
+  R-->>U: render cards, filters, stats
+
+  U->>R: Edit and approve an announcement
+  R->>E: POST /api/bank/review {bank_key, text, status}
+  E->>B: spawn python bridge.py review_bank
+  B->>B: mark entry reviewed (reviewer, timestamp)
+  B->>F: save reviewed entry in message_bank.jsonl
+  B-->>E: {ok, summary}
+  E-->>R: 200 JSON
+  R-->>U: card marked Approved
+
+  U->>R: Play WAV
+  R->>E: GET /clips/clip_id.wav (static)
+  E-->>R: audio bytes
+  R-->>U: audio plays in browser
+
+  U->>R: Ask dataset question (workbench chat)
+  R->>E: POST /api/chat {question, model}
+  E->>B: spawn python bridge.py chat_conversational
+  B->>F: load latest AQI snapshot
+  B->>O: answer_dataset_chat via OpenRouterClient
+  alt API key missing or call fails
+    O-->>B: error
+    B-->>E: {error message}
+  else success
+    O-->>B: answer
+    B-->>E: {answer}
+  end
+  E-->>R: JSON
+  R-->>U: chat reply or error bubble
+
+  U->>R: Save settings
+  R->>E: POST /api/config {config}
+  E->>B: spawn python bridge.py save_config
+  B->>F: write configs/aircue.yaml
+  B-->>E: {ok}
+  E-->>R: 200 JSON

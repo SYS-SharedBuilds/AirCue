@@ -1,0 +1,40 @@
+%% AirCue - Activity: offline pipeline (data -> message bank -> clips -> review -> deploy)
+flowchart TD
+  classDef start fill:#c8e6c9,stroke:#2e7d32,color:#0b3d0e
+  classDef dec fill:#fff3e0,stroke:#e65100,color:#4a2000
+  classDef act fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef stop fill:#eeeeee,stroke:#616161,color:#212121
+  classDef human fill:#f3e5f5,stroke:#7b1fa2,color:#3a0f4a
+
+  S(["aircue data fetch / update"]):::start
+  F1["Fetch OpenAQ CPCB stations and Open-Meteo CAMS data<br/>for Madhya Pradesh"]:::act
+  F2["Attach weather (temperature, humidity, apparent temperature)"]:::act
+  F3["Clean: drop invalid rows, filter future timestamps"]:::act
+  F4["Save snapshot CSV + manifest with SHA-256"]:::act
+  F5["Generate scenarios from the 200-entry advice table"]:::act
+  F6["Build message bank from templates: one line per<br/>(AQI, heat, cold, slot, language, tone)<br/>already-reviewed lines are kept"]:::act
+  F7{"line passes<br/>all validators?"}:::dec
+  F8["Stored with passed = false<br/>and its failed rules, fixed before approval"]:::act
+  F9["Export bank for human review"]:::act
+  F10["Reviewer edits and approves lines<br/>(Hindi lines checked by a Hindi speaker)"]:::human
+  F11["Ingest reviewed bank"]:::act
+  F12["aircue clips build: synthesise WAV per bank line"]:::act
+  F13{"VoiceStudio reachable?"}:::dec
+  F14["VoiceStudio (cloned or built-in voice)"]:::act
+  F15["Fallback chain: Piper, gTTS, beep tone"]:::act
+  F16["PA post-process: resample 22.05 kHz mono, trim silence,<br/>RMS normalise, peak-limit, add chime and tail"]:::act
+  F17["Write clips/*.wav and manifest"]:::act
+  F18["aircue clips sync to device (Raspberry Pi)"]:::act
+  F19["Replay and tune: run state machine on history,<br/>check announcements per day"]:::act
+  F20{"cadence acceptable?"}:::dec
+  F21["Adjust confirm window or thresholds in configs/aircue.yaml"]:::human
+  E(["Ready for field service: aircue run"]):::stop
+
+  S --> F1 --> F2 --> F3 --> F4 --> F5 --> F6 --> F7
+  F7 -- "no" --> F8 --> F7
+  F7 -- "yes" --> F9 --> F10 --> F11 --> F12 --> F13
+  F13 -- "yes" --> F14 --> F16
+  F13 -- "no" --> F15 --> F16
+  F16 --> F17 --> F18 --> F19 --> F20
+  F20 -- "no" --> F21 --> F19
+  F20 -- "yes" --> E

@@ -1,0 +1,89 @@
+%% AirCue - Data Flow Diagram, Level 1 (processes, data stores, external entities)
+flowchart TB
+  classDef ext fill:#f3e5f5,stroke:#7b1fa2,color:#3a0f4a
+  classDef proc fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef store fill:#fffde7,stroke:#f9a825,color:#4a3b00
+
+  SENS["E1 Sensor node / telemetry source"]:::ext
+  APIS["E2 OpenAQ + Open-Meteo"]:::ext
+  LLMX["E3 LLM providers"]:::ext
+  TTSX["E4 TTS engines"]:::ext
+  OPR["E5 Operator"]:::ext
+  REV["E6 Reviewer"]:::ext
+  SPK["E7 Voice speaker"]:::ext
+  LIS["E8 Listeners (PA) and LEDs"]:::ext
+
+  P1["P1 Acquire and clean data<br/>fetch, attach weather, clean, snapshot"]:::proc
+  P2["P2 Derive indicators<br/>humidity correction, CPCB AQI, heat index"]:::proc
+  P3["P3 Detect events (deterministic)<br/>AQIMonitor, Heat/ColdMonitor, ScenarioMonitor"]:::proc
+  P4["P4 Apply operational gating<br/>schedule, slot, mute, snooze, exam mode"]:::proc
+  P5["P5 Compose and validate wording<br/>bank, cache, live LLM, template, validators"]:::proc
+  P6["P6 Render and play audio<br/>clip build, PA post-process, playback"]:::proc
+  P7["P7 Review message bank"]:::proc
+  P8["P8 Enrol and manage voices<br/>consent, quality gates, audit"]:::proc
+  P9["P9 Operator web UI and setup wizard"]:::proc
+  P10["P10 Benchmark and replay"]:::proc
+
+  D1[("D1 AQI snapshots + manifest<br/>data/snapshots")]:::store
+  D2[("D2 Advice policy table<br/>trigger/advice.py (200 scenarios)")]:::store
+  D3[("D3 Message bank<br/>data/message_bank.jsonl")]:::store
+  D4[("D4 Wording cache<br/>results/llm_cache")]:::store
+  D5[("D5 Audio clips + manifest<br/>clips/")]:::store
+  D6[("D6 Announcement audit log<br/>results/announcements.jsonl")]:::store
+  D7[("D7 Voice registry + audit<br/>voices/")]:::store
+  D8[("D8 Configuration<br/>configs/aircue.yaml, .env")]:::store
+  D9[("D9 Benchmark results<br/>results/")]:::store
+  D10[("D10 Setup state (PIN hash)<br/>setup store")]:::store
+
+  APIS -- "raw readings" --> P1
+  P1 -- "clean rows" --> D1
+  SENS -- "telemetry packet" --> P2
+  D1 -- "replay rows" --> P2
+  D8 -- "factor, thresholds" --> P2
+  P2 -- "AQI, heat metric, PM" --> P3
+  D2 -- "required / forbidden codes" --> P3
+  D8 -- "levels, confirm window, reminders" --> P3
+  P3 -- "LED level" --> LIS
+  P3 -- "ScenarioEvent" --> P4
+  OPR -- "mute, snooze, exam mode" --> P4
+  D8 -- "school hours, slots" --> P4
+  P4 -- "event + suppressed flag + reason" --> P5
+  D3 -- "reviewed lines" --> P5
+  D4 -- "cached wording" --> P5
+  P5 -- "facts-only prompt" --> LLMX
+  LLMX -- "candidate text" --> P5
+  P5 -- "new wording" --> D4
+  P5 -- "text + validation + source" --> P6
+  D5 -- "clip WAV" --> P6
+  P6 -- "audio (if not suppressed)" --> LIS
+  P6 -- "event, text, rules, spoken, reason" --> D6
+
+  D3 -- "lines for review" --> P7
+  P7 -- "review queue" --> REV
+  REV -- "edits, approvals" --> P7
+  P7 -- "reviewed lines" --> D3
+  D3 -- "approved text" --> P6
+  P6 -- "text to speak" --> TTSX
+  TTSX -- "WAV" --> P6
+  P6 -- "processed WAV" --> D5
+
+  SPK -- "consent + samples" --> P8
+  P8 -- "transcribe, clone, attest" --> TTSX
+  TTSX -- "transcript, profile id" --> P8
+  P8 -- "profile, consent hash, audit" --> D7
+  D7 -- "active voice" --> P6
+
+  OPR -- "settings, PIN, review actions" --> P9
+  P9 -- "config changes" --> D8
+  P9 -- "PIN hash, wizard step" --> D10
+  D6 -- "timeline events" --> P9
+  D3 -- "bank view" --> P9
+  D5 -- "audio preview" --> P9
+  D9 -- "leaderboard" --> P9
+  P9 -- "dashboards" --> OPR
+  P9 -- "voice enrol requests" --> P8
+
+  D1 -- "history" --> P10
+  P10 -- "prompts" --> LLMX
+  LLMX -- "model outputs" --> P10
+  P10 -- "metrics, reports" --> D9

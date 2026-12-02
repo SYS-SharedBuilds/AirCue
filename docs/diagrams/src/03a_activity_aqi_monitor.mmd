@@ -1,0 +1,60 @@
+%% AirCue - Activity: AQIMonitor.update() decision logic (trigger/engine.py)
+flowchart TD
+  classDef start fill:#c8e6c9,stroke:#2e7d32,color:#0b3d0e
+  classDef dec fill:#fff3e0,stroke:#e65100,color:#4a2000
+  classDef act fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef evt fill:#ffebee,stroke:#c62828,color:#5a0f0f
+  classDef none fill:#eeeeee,stroke:#616161,color:#212121
+
+  S(["Start: update(aqi, now)"]):::start
+  V{"aqi valid?<br/>not None, NaN, inf or negative"}:::dec
+  G1{"last valid reading older than<br/>max_gap_seconds (10800 s)?"}:::dec
+  ST1["mark stale and clear pending samples"]:::act
+  RN1(["return None"]):::none
+  G2{"gap since last valid reading<br/>exceeded max_gap?"}:::dec
+  ST2["mark stale and clear pending samples"]:::act
+  OK["stale = false"]:::act
+  REC["record last_valid_time and last_valid_aqi"]:::act
+  TGT["target = determine_level_for_aqi(aqi, current_level)<br/>enter bands 101 / 201 / 301 / 401<br/>exit bands 90 / 185 / 280 / 375 (hysteresis)"]:::act
+  C1{"target > current level?"}:::dec
+  PEND["append (now, aqi, target) to pending buffer"]:::act
+  C2{"pending samples >= 2<br/>(min_confirm_samples)?"}:::dec
+  SPAN["span = now - earliest pending timestamp<br/>min_lvl = minimum target across pending"]:::act
+  C3{"span >= 3600 s<br/>and min_lvl > current?"}:::dec
+  ESC["current = min_lvl<br/>last_spoken = now<br/>clear pending"]:::act
+  EVE(["return Event: escalate"]):::evt
+  RN2(["return None (still confirming)"]):::none
+  CLR["clear pending buffer"]:::act
+  C4{"target < current level?"}:::dec
+  DE["previous = current<br/>current = target<br/>last_spoken = now"]:::act
+  C5{"new level == 0?"}:::dec
+  EVR(["return Event: recovered"]):::evt
+  EVI(["return Event: improving"]):::evt
+  C6{"current > 0 and a reminder<br/>interval is configured?"}:::dec
+  C7{"now - last_spoken >=<br/>reminder_seconds for level?<br/>L1 10800, L2 7200, L3 3600, L4 1800"}:::dec
+  REM["last_spoken = now"]:::act
+  EVM(["return Event: reminder"]):::evt
+  RN3(["return None"]):::none
+
+  S --> V
+  V -- "no" --> G1
+  G1 -- "yes" --> ST1 --> RN1
+  G1 -- "no" --> RN1
+  V -- "yes" --> G2
+  G2 -- "yes" --> ST2 --> REC
+  G2 -- "no" --> OK --> REC
+  REC --> TGT --> C1
+  C1 -- "yes: escalation" --> PEND --> C2
+  C2 -- "no" --> RN2
+  C2 -- "yes" --> SPAN --> C3
+  C3 -- "no" --> RN2
+  C3 -- "yes" --> ESC --> EVE
+  C1 -- "no" --> CLR --> C4
+  C4 -- "yes: de-escalation<br/>(immediate, no confirmation)" --> DE --> C5
+  C5 -- "yes" --> EVR
+  C5 -- "no" --> EVI
+  C4 -- "no: steady" --> C6
+  C6 -- "no" --> RN3
+  C6 -- "yes" --> C7
+  C7 -- "no" --> RN3
+  C7 -- "yes" --> REM --> EVM

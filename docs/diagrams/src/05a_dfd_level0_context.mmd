@@ -1,0 +1,30 @@
+%% AirCue - Data Flow Diagram, Level 0 (context)
+flowchart LR
+  classDef ext fill:#f3e5f5,stroke:#7b1fa2,color:#3a0f4a
+  classDef proc fill:#e3f2fd,stroke:#1565c0,color:#0d2c54,stroke-width:3px
+
+  SENS["Outdoor sensor node<br/>(ESP32, PMS5003, BME280)"]:::ext
+  AQ["Air-quality and weather APIs<br/>(OpenAQ, Open-Meteo / CAMS)"]:::ext
+  LLM["LLM providers<br/>(OpenRouter, Anthropic, OpenAI-compatible)"]:::ext
+  TTSX["TTS engines<br/>(VoiceStudio, Piper, gTTS)"]:::ext
+  OP["School operator / administrator"]:::ext
+  REV["Message reviewer<br/>(incl. Hindi speaker)"]:::ext
+  SPK["Voice speaker (consenting adult)"]:::ext
+  STU["Students and staff<br/>(listeners)"]:::ext
+  LEDX["Status LEDs"]:::ext
+
+  SYS(("AirCue<br/>outdoor AQI and heat<br/>voice advisory system")):::proc
+
+  SENS -- "PM2.5, PM10, temperature, humidity" --> SYS
+  AQ -- "historical + live readings" --> SYS
+  SYS -- "wording prompts (facts only, no PII)" --> LLM
+  LLM -- "candidate announcement text" --> SYS
+  SYS -- "text to synthesise" --> TTSX
+  TTSX -- "WAV audio, transcripts" --> SYS
+  OP -- "settings, mute, snooze, exam mode, PIN" --> SYS
+  SYS -- "dashboard, timeline, diagnostics" --> OP
+  SYS -- "bank lines awaiting review" --> REV
+  REV -- "edited and approved lines" --> SYS
+  SPK -- "consent recording + voice samples" --> SYS
+  SYS -- "spoken PA announcement" --> STU
+  SYS -- "level colour and pattern" --> LEDX

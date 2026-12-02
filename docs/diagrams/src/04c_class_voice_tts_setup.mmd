@@ -1,0 +1,117 @@
+%% AirCue - Class diagram: voice cloning, TTS and clip rendering, setup wizard
+classDiagram
+  direction TB
+
+  class VoiceStudioClient {
+    +str base_url
+    +str model
+    +str voice
+    +dict language_map
+    +float timeout
+    +check_health() VoiceStudioStatus
+    +synthesize_wav(text, language, output_path, voice)
+    +transcribe_wav(path, language) str
+    +create_cloned_profile(name, ref_audio, ref_text, language, engine) dict
+    +record_consent(profile_id, wav, text)
+    +attest_consent(profile_id, basis)
+    +get_profile(id) dict
+    +delete_profile(id)
+  }
+  class VoiceStudioStatus {
+    +bool reachable
+    +str base_url
+    +str service_version
+    +list models
+    +list voices
+    +str error
+  }
+  class VoiceStudioUnavailableError
+  VoiceStudioClient ..> VoiceStudioStatus
+  VoiceStudioClient ..> VoiceStudioUnavailableError
+
+  class tts {
+    <<module audio/tts.py>>
+    +synthesize_beep_wav()
+    +synthesize_gtts()
+    +synthesize_speech()
+    +synthesize_with_fallback()
+  }
+  tts ..> VoiceStudioClient : primary backend
+  class clips {
+    <<module audio/clips.py>>
+    +plan_voice_rerender()
+    +build_all_clips()
+    +sync_clips_to_device()
+  }
+  clips ..> tts
+  clips ..> MessageBank : reads lines
+  class MessageBank
+
+  class VoiceEntry {
+    +str voice_id
+    +str display_name
+    +str kind
+    +str profile_id
+    +str engine
+    +list languages
+    +float created_at
+    +str consent_record_hash
+    +dict intelligibility
+    +to_dict() dict
+  }
+  class VoiceRegistry {
+    +Path voices_dir
+    +append_audit(event)
+    +read_audit_log(limit) list
+    +list_voices() list
+    +set_disclosure(text)
+    +enroll_voice(consent, clips, client, engine, threshold) VoiceEntry
+    +test_voice(voice_id) dict
+    +activate_voice(voice_id)
+    +delete_voice(voice_id)
+  }
+  class ConsentRecord {
+    +str speaker_name
+    +str device_id
+    +float timestamp
+    +str consent_text_version
+    +str consent_text
+    +str consent_text_hash
+    +bool explicit_checkbox
+    +bool adult_own_voice_confirmed
+    +str record_hash
+    +to_dict() dict
+  }
+  class VoiceEnrollmentError
+  class ConsentValidationError
+  VoiceRegistry o-- VoiceEntry
+  VoiceRegistry ..> ConsentRecord
+  VoiceRegistry ..> VoiceStudioClient
+  VoiceRegistry ..> VoiceEnrollmentError
+  ConsentRecord ..> ConsentValidationError
+
+  class SetupState {
+    +str current_step
+    +list completed_steps
+    +bool completed
+    +str device_id
+    +str pin_hash
+    +int failed_pin_attempts
+    +float locked_until_epoch
+    +str voice_choice
+    +str active_voice_id
+    +float updated_at
+    +has_pin() bool
+    +wizard_open() bool
+  }
+  class SetupStore {
+    +load() SetupState
+    +save(state)
+    +advance_step(step) SetupState
+    +set_pin(pin)
+    +verify_pin(pin) bool
+  }
+  class PinLockedOutError
+  SetupStore o-- SetupState
+  SetupStore ..> PinLockedOutError
+

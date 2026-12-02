@@ -1,0 +1,258 @@
+%% AirCue - Class diagram: core runtime (trigger, control, transport, agent, audio)
+classDiagram
+  direction LR
+
+  class AirCueService {
+    +AirCueConfig config
+    +BaseTelemetrySource source
+    +AQIMonitor engine
+    +HeatMonitor heat_monitor
+    +ColdMonitor cold_monitor
+    +ScenarioMonitor scenario_monitor
+    +ScenarioAgent agent
+    +SchoolSchedule schedule
+    +SystemControls controls
+    +AudioPlayer player
+    +MqttClient mqtt_client
+    +Path log_path
+    +handle_telemetry(reading) ScenarioEvent
+    +run() void
+  }
+
+  class TelemetryReading {
+    +float timestamp
+    +float pm2_5
+    +float pm10
+    +float temperature
+    +float humidity
+    +float apparent_temp
+    +float aqi
+    +str site
+  }
+  class BaseTelemetrySource {
+    <<abstract>>
+    +start(callback) void
+    +stop() void
+  }
+  class CsvReplaySource {
+    +str csv_path
+    +str location
+    +float speed
+    +stream() Iterator
+  }
+  class ApiPollSource {
+    +float lat
+    +float lon
+    +float interval
+  }
+  class MqttClient {
+    +str broker
+    +int port
+    +set_message_handler(fn)
+    +connect()
+    +subscribe(topic)
+    +publish(topic, payload)
+    +disconnect()
+  }
+
+  class LevelSpec {
+    <<NamedTuple>>
+    +int level
+    +str name
+    +float enter_aqi
+    +float exit_aqi
+    +float reminder_seconds
+  }
+  class Event {
+    <<immutable>>
+    +str kind
+    +int level
+    +float timestamp
+    +float aqi
+    +int previous_level
+  }
+  class AQIMonitor {
+    +float confirm_seconds
+    +int min_confirm_samples
+    +float max_gap_seconds
+    +dict levels
+    +int current_level
+    +float last_spoken_time
+    +bool is_stale
+    +update(aqi, now) Event
+  }
+  class ThermalLevelSpec {
+    +int level
+    +str code
+    +str name
+    +float enter_c
+    +float exit_c
+    +float reminder_seconds
+  }
+  class ThermalEvent {
+    +str kind
+    +int level
+    +str code
+    +float timestamp
+    +float value_c
+    +int previous_level
+  }
+  class _BaseThermalMonitor {
+    +int current_level
+    +bool enabled
+    +update(value, now) ThermalEvent
+  }
+  class HeatMonitor
+  class ColdMonitor
+  class Scenario {
+    <<immutable>>
+    +int aqi_level
+    +int heat_level
+    +int cold_level
+    +str slot
+    +str time_of_day
+    +str site
+    +float aqi
+    +float pm2_5
+    +float pm10
+    +float temperature_c
+    +float apparent_temp_c
+    +float humidity_pct
+    +frozenset required_advice
+    +frozenset forbidden_advice
+  }
+  class ScenarioEvent {
+    <<immutable>>
+    +str kind
+    +float timestamp
+    +Scenario scenario
+    +int previous_aqi_level
+    +int previous_heat_level
+    +int previous_cold_level
+  }
+  class ScenarioMonitor {
+    +AQIMonitor aqi_monitor
+    +HeatMonitor heat_monitor
+    +ColdMonitor cold_monitor
+    +str site
+    +update(aqi, heat_metric_c, temperature_c, now, slot, ...) ScenarioEvent
+  }
+  class AdviceSpec {
+    +frozenset required
+    +frozenset forbidden
+  }
+
+  class SchoolSchedule {
+    +ScheduleConfig config
+    +ZoneInfo tz
+    +is_school_hours(dt) bool
+    +get_current_slot(dt) str
+  }
+  class SystemControls {
+    +float default_snooze_seconds
+    +bool is_muted
+    +bool is_exam_mode
+    +toggle_mute()
+    +set_exam_mode(on)
+    +snooze(now, seconds)
+    +is_speech_suppressed(now) tuple
+  }
+  class LEDState {
+    +str color
+    +str pattern
+    +str hex_rgb
+  }
+
+  class ScenarioAgent {
+    +str mode
+    +bool require_reviewed
+    +float timeout_seconds
+    +LLMClient llm_client
+    +WordingCache cache
+    +MessageBank bank
+    +str model_name
+    +generate(scenario, language, tone) AgentDecision
+    +generate_async(scenario, language, tone) AgentDecision
+    -_template_fallback() AgentDecision
+  }
+  class AgentDecision {
+    +str text
+    +str source
+    +ScenarioValidationResult validation
+    +str model
+    +str prompt_version
+    +float latency_ms
+  }
+  class MessageBank {
+    +Path path
+    -dict _entries
+    +load()
+    +save()
+    +get(key, require_reviewed) dict
+    +all_entries() list
+    +upsert(entry)
+  }
+  class WordingCache {
+    +Path cache_path
+    +get(model, version, facts, lang, tone) str
+    +set(model, version, facts, lang, tone, text)
+  }
+  class ScenarioValidationResult {
+    +bool passed
+    +dict rule_results
+    +list failure_reasons
+    +tuple missing_required
+    +tuple violated_forbidden
+  }
+
+  class AudioPlayer {
+    +bool muted
+    +float gain
+    +play(path) bool
+    +stop()
+  }
+  class NullPlayer {
+    +play(path) bool
+    +stop()
+  }
+
+  AirCueService *-- AQIMonitor
+  AirCueService *-- HeatMonitor
+  AirCueService *-- ColdMonitor
+  AirCueService *-- ScenarioMonitor
+  AirCueService *-- ScenarioAgent
+  AirCueService *-- SchoolSchedule
+  AirCueService *-- SystemControls
+  AirCueService *-- MqttClient
+  AirCueService o-- BaseTelemetrySource
+  AirCueService o-- AudioPlayer
+  AirCueService ..> LEDState : get_led_state()
+  AirCueService ..> TelemetryReading : consumes
+  AirCueService ..> ScenarioEvent : produces
+
+  BaseTelemetrySource <|-- CsvReplaySource
+  BaseTelemetrySource <|-- ApiPollSource
+  BaseTelemetrySource ..> TelemetryReading : emits
+
+  _BaseThermalMonitor <|-- HeatMonitor
+  _BaseThermalMonitor <|-- ColdMonitor
+  _BaseThermalMonitor o-- ThermalLevelSpec
+  _BaseThermalMonitor ..> ThermalEvent
+  AQIMonitor o-- LevelSpec
+  AQIMonitor ..> Event
+
+  ScenarioMonitor o-- AQIMonitor
+  ScenarioMonitor o-- HeatMonitor
+  ScenarioMonitor o-- ColdMonitor
+  ScenarioMonitor ..> Scenario : builds
+  ScenarioMonitor ..> AdviceSpec : get_scenario_advice()
+  ScenarioMonitor ..> ScenarioEvent : returns
+  ScenarioEvent *-- Scenario
+
+  ScenarioAgent o-- MessageBank
+  ScenarioAgent o-- WordingCache
+  ScenarioAgent ..> AgentDecision
+  AgentDecision *-- ScenarioValidationResult
+  ScenarioAgent ..> Scenario
+
+  AudioPlayer <|-- NullPlayer : substitutable

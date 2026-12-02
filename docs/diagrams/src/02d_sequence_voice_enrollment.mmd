@@ -1,0 +1,59 @@
+%% AirCue - Sequence: consent-gated voice clone enrolment
+sequenceDiagram
+  autonumber
+  actor U as Speaker (school staff)
+  participant R as React setup wizard
+  participant W as FastAPI setup/web_api.py
+  participant G as VoiceRegistry
+  participant C as consent.py
+  participant Q as voice/quality.py
+  participant P as audio/postprocess.py
+  participant V as VoiceStudioClient
+  participant D as voices/ (registry + audit log)
+
+  U->>R: read the consent sentence aloud (clip 1), record EN clip (clip 2), optional HI clip (clip 3)
+  R->>W: POST /api/voice/enroll (consent fields + audio files)
+  W->>C: create_consent_record(speaker, sentence)
+  C-->>W: ConsentRecord (hash)
+  W->>G: enroll_voice(consent, clips)
+  G->>P: convert_to_mono_wav (22.05 kHz) for each clip
+  loop each clip
+    G->>Q: analyze_clip_quality(wav)
+    alt quality fails (noise, clipping, length)
+      Q-->>G: issues
+      G-->>W: VoiceEnrollmentError(details)
+      W-->>R: 4xx with reasons
+      R-->>U: show what to re-record
+    else passes
+      Q-->>G: report
+    end
+  end
+  G->>V: transcribe_wav(clip 1)
+  V-->>G: transcript
+  G->>C: verify_consent_phrase(transcript, expected, threshold 0.65)
+  alt phrase does not match
+    C-->>G: (false, score)
+    G-->>W: VoiceEnrollmentError
+  else matches
+    G->>V: create_cloned_profile(name, clip 2)
+    V-->>G: profile_id
+    G->>V: record_consent(profile_id, clip 1, text)
+    G->>V: attest_consent(profile_id, own_voice)
+    G->>D: write consent.json, clip hashes, quality reports
+    G->>D: append audit event "enroll"
+    G-->>W: VoiceEntry
+    W-->>R: 200 voice entry
+  end
+
+  U->>R: Test voice
+  R->>W: POST /api/voice/id/test
+  W->>G: test_voice(voice_id)
+  G->>V: synthesize_wav(sample text)
+  G-->>W: intelligibility score
+  W-->>R: audio + score
+
+  U->>R: Activate voice
+  R->>W: POST /api/voice/id/activate
+  W->>G: activate_voice(voice_id)
+  G->>D: set active voice, append audit event "activate"
+  W-->>R: 200

@@ -1,0 +1,138 @@
+%% AirCue - Class diagram: configuration model (pydantic, configs/aircue.yaml)
+classDiagram
+  direction LR
+
+  class AirCueConfig {
+    <<pydantic>>
+    +SiteConfig site
+    +TriggerConfig trigger
+    +ScheduleConfig schedule
+    +MessagesConfig messages
+    +AgentConfig agent
+    +AudioConfig audio
+    +TTSConfig tts
+    +MqttConfig mqtt
+    +load_config(path)$ AirCueConfig
+  }
+  class TriggerConfig {
+    +str aqi_source
+    +str profile
+    +int confirm_seconds
+    +int min_confirm_samples
+    +float max_gap_seconds
+    +dict levels
+    +HumidityCorrectionConfig humidity_correction
+    +HeatTriggerConfig heat
+    +ColdTriggerConfig cold
+  }
+  class LevelConfig {
+    +str name
+    +float enter_aqi
+    +float exit_aqi
+    +float reminder_seconds
+  }
+  class HeatTriggerConfig {
+    +bool enabled
+    +str metric
+    +float confirm_seconds
+    +dict levels
+  }
+  class ThermalLevelConfig {
+    +str code
+    +str name
+    +float enter_c
+    +float exit_c
+    +float reminder_seconds
+  }
+  class ScheduleConfig {
+    +list school_days
+    +str start_time
+    +str end_time
+    +list holidays
+    +dict outdoor_slots
+  }
+  class OutdoorSlot {
+    +str start
+    +str end
+    +str name
+  }
+  class TTSConfig {
+    +list fallback_chain
+    +VoiceStudioConfig voicestudio
+    +AudioPostprocessConfig postprocess
+  }
+  class VoiceStudioConfig {
+    +str base_url
+    +str model
+    +str voice
+    +dict language_map
+    +float timeout
+  }
+  class AudioPostprocessConfig {
+    +int sample_rate
+    +float target_lufs
+    +float peak_limit_db
+    +bool chime_enabled
+    +float tail_seconds
+  }
+  class MessagesConfig {
+    +str default_language
+    +str default_tone
+    +bool allow_masks_recommendation
+  }
+  class HumidityCorrectionConfig {
+    +bool enabled
+    +float factor
+    +float rh_threshold
+  }
+  class ColdTriggerConfig {
+    +bool enabled
+    +float confirm_seconds
+    +dict levels
+  }
+  class AgentLLMConfig {
+    +str provider
+    +str model
+  }
+  class AgentConfig {
+    +str mode
+    +bool require_reviewed
+    +float timeout_seconds
+    +str bank_path
+    +str cache_dir
+    +AgentLLMConfig llm
+  }
+  class AudioConfig {
+    +str backend
+    +str clips_dir
+    +float volume_gain
+  }
+  class SiteConfig {
+    +str id
+    +str name
+    +str timezone
+  }
+  class MqttConfig {
+    +str broker
+    +int port
+    +int keepalive
+    +dict topics
+  }
+  AirCueConfig *-- SiteConfig
+  AirCueConfig *-- TriggerConfig
+  AirCueConfig *-- ScheduleConfig
+  AirCueConfig *-- AgentConfig
+  AirCueConfig *-- AudioConfig
+  AirCueConfig *-- MqttConfig
+  AirCueConfig *-- MessagesConfig
+  AirCueConfig *-- TTSConfig
+  AgentConfig *-- AgentLLMConfig
+  TTSConfig *-- VoiceStudioConfig
+  TTSConfig *-- AudioPostprocessConfig
+  TriggerConfig *-- HumidityCorrectionConfig
+  TriggerConfig *-- ColdTriggerConfig
+  ColdTriggerConfig *-- ThermalLevelConfig
+  TriggerConfig *-- LevelConfig
+  TriggerConfig *-- HeatTriggerConfig
+  HeatTriggerConfig *-- ThermalLevelConfig
+  ScheduleConfig *-- OutdoorSlot

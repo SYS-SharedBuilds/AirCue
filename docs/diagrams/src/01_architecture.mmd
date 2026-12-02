@@ -1,0 +1,112 @@
+%% AirCue - System Architecture (layered component view)
+flowchart TB
+  classDef hw fill:#e8f5f4,stroke:#00796b,color:#003d3a
+  classDef det fill:#fff3e0,stroke:#e65100,color:#4a2000
+  classDef app fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef ext fill:#f3e5f5,stroke:#7b1fa2,color:#3a0f4a
+  classDef store fill:#fffde7,stroke:#f9a825,color:#4a3b00
+  classDef ui fill:#e8eaf6,stroke:#3949ab,color:#14194d
+  classDef out fill:#ffebee,stroke:#c62828,color:#5a0f0f
+
+  subgraph L0["Layer 0 - Field hardware"]
+    direction LR
+    ESP["ESP32 sensor node<br/>PMS5003 (PM2.5, PM10) + BME280 (T, RH)"]:::hw
+    SIM["Simulated node<br/>aircue sim-node"]:::hw
+  end
+
+  subgraph L1["Layer 1 - Operator interface (web)"]
+    direction LR
+    REACT["React 19 + Vite + Tailwind client<br/>mobile screens + desktop workbench :5173"]:::ui
+    NODE["Express server :5001<br/>REST /api/* and static /clips"]:::ui
+    BRG["bridge.py<br/>one Python process per request"]:::ui
+    FAPI["FastAPI setup and voice API<br/>PIN wizard, voice enrolment"]:::ui
+  end
+
+  subgraph L2["Layer 2 - Application services (Raspberry Pi, package aircue)"]
+    direction LR
+    CLI["cli.py (typer)<br/>data, clips, voice, benchmark,<br/>replay, run, web"]:::app
+    SVC["AirCueService<br/>handle_telemetry() orchestrator"]:::app
+    GATE["Operational gating<br/>SchoolSchedule, SystemControls, LED state"]:::app
+  end
+
+  subgraph L3["Layer 3 - Domain logic"]
+    direction LR
+    DET["Deterministic decision core (no LLM)<br/>humidity, CPCB AQI, heat index,<br/>AQIMonitor, HeatMonitor, ScenarioMonitor,<br/>200-scenario advice table"]:::det
+    AGENT["Wording agent (LLM only writes words)<br/>ScenarioAgent: bank, cache, live, template<br/>+ rule validators"]:::app
+    VOICE["Voice registry<br/>consent, quality gates, audit"]:::app
+    BENCH["Benchmark and replay<br/>tasks, runner, metrics, report"]:::app
+  end
+
+  subgraph L4["Layer 4 - Infrastructure adapters"]
+    direction LR
+    TRANS["transport/<br/>MqttClient, CsvReplaySource, ApiPollSource"]:::app
+    LLMC["llm/ clients<br/>OpenRouter, Anthropic, OpenAI-compatible"]:::app
+    AUD["audio/<br/>clip builder, TTS fallback chain,<br/>PA post-process, AudioPlayer"]:::app
+    DATA["data/ providers<br/>OpenAQ, Open-Meteo, store, cleaning"]:::app
+  end
+
+  subgraph L5["Layer 5 - Persistence (files)"]
+    direction LR
+    SNAP[("data/snapshots<br/>AQI CSV + manifest")]:::store
+    MB[("message_bank.jsonl<br/>+ wording cache")]:::store
+    CLIPS[("clips/*.wav<br/>600 pre-rendered clips")]:::store
+    LOG[("announcements.jsonl<br/>audit log")]:::store
+    VST[("voices/<br/>registry + audit")]:::store
+    CFG[("configs/aircue.yaml<br/>results/ benchmark")]:::store
+  end
+
+  subgraph EXT["External services"]
+    direction LR
+    OAQ["OpenAQ v3<br/>Open-Meteo / CAMS"]:::ext
+    LLMX["LLM endpoints"]:::ext
+    TTSX["VoiceStudio :3900<br/>Piper, gTTS, beep"]:::ext
+  end
+
+  subgraph OUT["Output hardware"]
+    direction LR
+    AMP["30-50 W amplifier"]:::out --> PA["Weatherproof PA horn"]:::out
+    LED["Status LEDs"]:::out
+  end
+
+  ESP -- "MQTT telemetry" --> TRANS
+  SIM -- "MQTT telemetry" --> TRANS
+  TRANS -- "TelemetryReading" --> SVC
+  SVC -- "AQI + heat metric" --> DET
+  DET -- "ScenarioEvent" --> SVC
+  SVC --> GATE
+  SVC -- "scenario" --> AGENT
+  SVC -- "clip id" --> AUD
+  SVC -- "append audit line" --> LOG
+  GATE -- "LED level (MQTT)" --> LED
+
+  AGENT --> LLMC
+  LLMC -- "HTTPS" --> LLMX
+  AGENT -- "reviewed lines, cache" --> MB
+  AUD -- "WAV playback" --> AMP
+  AUD --> CLIPS
+  AUD -- "synthesis" --> TTSX
+  AUD -- "text" --> MB
+
+  CLI --> DATA
+  CLI --> AUD
+  CLI --> VOICE
+  CLI --> BENCH
+  CLI -- "run" --> SVC
+  DATA -- "HTTPS" --> OAQ
+  DATA --> SNAP
+  BENCH --> LLMC
+  BENCH --> SNAP
+  VOICE --> TTSX
+  VOICE --> VST
+
+  REACT -- "REST" --> NODE
+  NODE -- "spawn" --> BRG
+  NODE -- "static" --> CLIPS
+  REACT -. "setup wizard" .-> FAPI
+  BRG --> MB
+  BRG --> LOG
+  BRG --> SNAP
+  BRG --> CFG
+  BRG --> LLMC
+  FAPI --> VOICE
+  SVC -. "reads" .-> CFG

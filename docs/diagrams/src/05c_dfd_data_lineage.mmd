@@ -1,0 +1,31 @@
+%% AirCue - Data flow: data lineage of one reading, with data shapes at each hop
+flowchart LR
+  classDef raw fill:#fff3e0,stroke:#e65100,color:#4a2000
+  classDef der fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef txt fill:#e8f5e9,stroke:#2e7d32,color:#0b3d0e
+  classDef log fill:#fffde7,stroke:#f9a825,color:#4a3b00
+
+  R["Raw reading<br/>{timestamp, pm2_5, pm10,<br/>temperature, humidity,<br/>apparent_temp, aqi?, site}"]:::raw
+  H["Humidity-corrected PM2.5<br/>PM / (1 + 0.25 x RH / (100 - RH))<br/>only when RH above 65 and enabled"]:::der
+  A["AQI (CPCB NAQI)<br/>max of PM2.5 and PM10 sub-index<br/>interpolated over breakpoints"]:::der
+  T["Heat metric (deg C)<br/>Rothfusz heat index or apparent temperature"]:::der
+  L["Levels<br/>AQI 0-4, heat H0-H3, cold levels (monitor off by default)<br/>after confirm + hysteresis"]:::der
+  S["Scenario<br/>levels + slot + time + site + values<br/>required and forbidden advice codes"]:::der
+  E["ScenarioEvent<br/>kind: escalate, improving,<br/>recovered, change, reminder"]:::der
+  F["Facts for wording<br/>numbers allowed in the message"]:::der
+  M["Announcement text<br/>source: bank, cache, live or template<br/>validated: coverage, forbidden, ventilation,<br/>medical, length, script, numbers"]:::txt
+  K["Clip id<br/>a{aqi}_h{heat}_c{cold}_{slot}_{lang}_{tone}"]:::txt
+  W["clips/clip id.wav<br/>22.05 kHz mono + chime + tail"]:::txt
+  Q["Audit record (JSONL line)<br/>timestamp, event_kind, scenario, required_advice,<br/>message_source, validation_rules, message_text,<br/>chosen_clip, spoken, suppressed, reason"]:::log
+  UI["Operator UI timeline<br/>filter, search, export CSV"]:::log
+
+  R --> H --> A --> L
+  R --> T --> L
+  R --> A
+  L --> S --> E
+  E --> F --> M
+  E --> K --> W
+  M --> Q
+  W --> Q
+  E --> Q
+  Q --> UI

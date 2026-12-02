@@ -1,0 +1,49 @@
+%% AirCue - Class diagram: LLM clients and announcement validation
+classDiagram
+  direction TB
+
+  class LLMClient {
+    <<abstract>>
+    +complete(prompt, system_prompt, temperature, max_tokens) CompletionResult
+  }
+  class CompletionResult {
+    +str text
+    +str model
+    +float latency_s
+    +int input_tokens
+    +int output_tokens
+    +str finish_reason
+    +str raw_error
+    +float cost_usd
+  }
+  class OpenRouterClient
+  class AnthropicClient
+  class OpenAICompatClient
+  LLMClient <|-- OpenRouterClient
+  LLMClient <|-- AnthropicClient
+  LLMClient <|-- OpenAICompatClient
+  LLMClient ..> CompletionResult
+
+  class ValidationResult {
+    +bool passed
+    +dict rule_results
+    +list failure_reasons
+  }
+  class validators {
+    <<module llm/validators.py>>
+    +validate_word_limit()
+    +validate_sentence_count()
+    +validate_no_indoor_ventilation()
+    +validate_no_medical_scare()
+    +validate_language_script()
+    +validate_no_hallucinated_digits()
+    +validate_announcement() ValidationResult
+  }
+  class scenario_validator {
+    <<module agent/validate.py>>
+    +validate_advice_coverage()
+    +validate_scenario_message() ScenarioValidationResult
+  }
+  validators ..> ValidationResult
+  scenario_validator ..> validators : reuses rules
+

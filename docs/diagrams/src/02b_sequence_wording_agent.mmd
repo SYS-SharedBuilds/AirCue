@@ -1,0 +1,58 @@
+%% AirCue - Sequence: ScenarioAgent wording pipeline (bank | hybrid | live) with fallbacks
+sequenceDiagram
+  autonumber
+  participant S as AirCueService
+  participant A as ScenarioAgent
+  participant B as MessageBank
+  participant V as validate_scenario_message
+  participant C as WordingCache
+  participant L as LLMClient (OpenRouter / Anthropic / OpenAI-compat)
+  participant T as render_scenario_template
+
+  S->>A: generate(scenario, language, tone)
+  A->>A: build_scenario_facts(scenario)
+
+  alt mode is bank or hybrid and bank loaded
+    A->>B: get(bank_key, require_reviewed)
+    B-->>A: entry or None
+    opt entry found
+      A->>V: validate(entry.text, facts, required, forbidden)
+      V-->>A: passed?
+      opt passed
+        A-->>S: AgentDecision(source = bank)
+      end
+    end
+  end
+
+  alt mode is bank, or no LLM client
+    A->>T: render template
+    T-->>A: guaranteed wording
+    A->>V: validate(template text)
+    A-->>S: AgentDecision(source = template)
+  else hybrid or live
+    A->>C: get(model, prompt_version, facts, lang, tone)
+    C-->>A: cached text or None
+    opt cached and passes validation
+      A-->>S: AgentDecision(source = cache)
+    end
+    loop up to 2 attempts
+      A->>A: build_agent_prompt(facts, retry_feedback)
+      A->>L: complete(prompt, temperature 0.4, max 120 tokens)
+      Note over A,L: wrapped in asyncio.wait_for(timeout 8 s)
+      alt timeout, exception or raw_error
+        A->>T: template fallback
+        A-->>S: AgentDecision(source = template)
+      else text returned
+        L-->>A: candidate text
+        A->>V: validate(candidate)
+        alt passed
+          A->>C: set(model, prompt_version, facts, lang, tone, text)
+          A-->>S: AgentDecision(source = live)
+        else failed
+          V-->>A: failure_reasons (fed into the retry prompt)
+        end
+      end
+    end
+    A->>T: both attempts failed, template fallback
+    A-->>S: AgentDecision(source = template)
+  end

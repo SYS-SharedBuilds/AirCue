@@ -1,0 +1,93 @@
+%% AirCue - Activity: end-to-end runtime flow with swimlanes (AirCueService.handle_telemetry)
+flowchart TD
+  classDef start fill:#c8e6c9,stroke:#2e7d32,color:#0b3d0e
+  classDef dec fill:#fff3e0,stroke:#e65100,color:#4a2000
+  classDef act fill:#e3f2fd,stroke:#1565c0,color:#0d2c54
+  classDef stop fill:#eeeeee,stroke:#616161,color:#212121
+  classDef out fill:#ffebee,stroke:#c62828,color:#5a0f0f
+
+  subgraph L1["1 Ingest"]
+    A0(["Reading arrives (MQTT, API poll or CSV replay)"]):::start
+    A1["Parse into TelemetryReading<br/>pm2_5, pm10, temperature, humidity, apparent temp, aqi"]:::act
+    A2{"humidity correction enabled<br/>and RH available?"}:::dec
+    A3["PM_corr = PM / (1 + factor x RH / (100 - RH))"]:::act
+    A4{"AQI supplied by source?"}:::dec
+    A5["AQI = max(PM2.5 sub-index, PM10 sub-index)<br/>CPCB linear interpolation"]:::act
+    A6["Heat metric = heat index (Rothfusz) or apparent temperature"]:::act
+  end
+
+  subgraph L2["2 Decide (deterministic)"]
+    B1["AQIMonitor.update: level 0-4"]:::act
+    B2["HeatMonitor.update: H0-H3 at 32 / 38 / 43 deg C"]:::act
+    B3["ColdMonitor.update (disabled by default)"]:::act
+    B4["Look up advice: required and forbidden codes<br/>for (AQI level, heat level, cold level, slot)"]:::act
+    B5{"levels changed and<br/>advice changed?"}:::dec
+    B6["kind = escalate / improving / recovered"]:::act
+    B7{"advice changed on its own<br/>(e.g. new timetable slot) and level > 0?"}:::dec
+    B8["kind = change"]:::act
+    B9{"component reminder due<br/>and level > 0?"}:::dec
+    B10["kind = reminder"]:::act
+    B11(["No ScenarioEvent"]):::stop
+  end
+
+  subgraph L3["3 Gate"]
+    C1["Publish LED state (every reading)"]:::act
+    C2{"within school hours?"}:::dec
+    C3{"muted, snoozed<br/>or exam mode?"}:::dec
+    C4["suppressed = true<br/>reason recorded"]:::act
+    C5["suppressed = false"]:::act
+  end
+
+  subgraph L4["4 Word it"]
+    D1["ScenarioAgent.generate"]:::act
+    D2{"reviewed bank entry<br/>passes validation?"}:::dec
+    D3["use bank text"]:::act
+    D4{"mode hybrid or live<br/>and LLM available?"}:::dec
+    D5["cache or live LLM, max 2 attempts,<br/>validated each time"]:::act
+    D6["deterministic template (always valid)"]:::act
+  end
+
+  subgraph L5["5 Output and audit"]
+    E1{"suppressed?"}:::dec
+    E2["Play pre-rendered clip WAV<br/>through amplifier and PA horn"]:::out
+    E3["Do not play"]:::act
+    E4["Append JSON audit line to announcements.jsonl"]:::act
+    E5(["Done, wait for next reading"]):::stop
+  end
+
+  A0 --> A1 --> A2
+  A2 -- "yes" --> A3 --> A4
+  A2 -- "no" --> A4
+  A4 -- "no" --> A5 --> A6
+  A4 -- "yes" --> A6
+  A6 --> B1 --> B2 --> B3 --> B4 --> B5
+  B5 -- "yes" --> B6
+  B5 -- "no" --> B7
+  B7 -- "yes" --> B8
+  B7 -- "no" --> B9
+  B9 -- "yes" --> B10
+  B9 -- "no" --> B11
+  B4 --> C1
+  C1 --> C2
+  C2 -- "no" --> C4
+  C2 -- "yes" --> C3
+  C3 -- "yes" --> C4
+  C3 -- "no" --> C5
+  B6 --> D1
+  B8 --> D1
+  B10 --> D1
+  D1 --> D2
+  D2 -- "yes" --> D3
+  D2 -- "no" --> D4
+  D4 -- "yes" --> D5
+  D4 -- "no" --> D6
+  D5 -- "failed or timeout" --> D6
+  D3 --> E1
+  D5 -- "passed" --> E1
+  D6 --> E1
+  C4 --> E1
+  C5 --> E1
+  E1 -- "no" --> E2 --> E4
+  E1 -- "yes" --> E3 --> E4
+  E4 --> E5
+  B11 --> E5
